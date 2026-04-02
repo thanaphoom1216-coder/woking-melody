@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Melo-Hana">
+  <title>Melo-Hana Meeting Hub</title>
+  <style>
+    /* ================================================
+       MELO-HANA MEETING HUB — CSS
+       Design System: Minimalist Kawaii, Glassmorphism
+    ================================================ */
+
+    :root {
+      /* ── Brand Palette ── */
+      --melody-blush:   #FFD1DC;  /* My Melody base pink */
+      --melody-mid:     #FF8FAB;  /* Mid pink */
+      --melody-vivid:   #FF6B9D;  /* Accent/CTA pink */
+      --usahana-mint:   #E0F7FA;  /* Usahana base cyan */
+      --usahana-sky:    #B2EBF2;  /* Sky blue */
+      --usahana-teal:   #4DD0E1;  /* Usahana accent */
+      --soft-lavender:  #F3E5F5;
+      --soft-yellow:    #FFF9C4;
+      --soft-peach:     #FFE0B2;
+
+      /* ── Neutrals ── */
+      --white:          #FFFFFF;
+      --glass:          rgba(255, 255, 255, 0.72);
+      --glass-border:   rgba(255, 255, 255, 0.55);
+      --glass-deep:     rgba(255, 248, 252, 0.92);
+      --text-primary:   #2D1F2D;
+      --text-secondary: #8B7B8B;
+      --text-muted:     #C4B4C4;
+
+      /* ── Safe Areas ── */
+      --safe-top:    env(safe-area-inset-top,    0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left:   env(safe-area-inset-left,   0px);
+      --safe-right:  env(safe-area-inset-right,  0px);
+
+      /* ── Layout ── */
+      --tab-height:  76px;
+      --sidebar-w:   260px;
+
+      /* ── Elevation ── */
+      --shadow-sm:   0 2px 12px rgba(255, 107, 157, 0.12);
+      --shadow-md:   0 8px 32px rgba(255, 107, 157, 0.18);
+      --shadow-lg:   0 20px 60px rgba(255, 107, 157, 0.22);
+      --shadow-float:0 12px 40px rgba(255, 107, 157, 0.35);
+
+      /* ── Motion ── */
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --ease-snap:   cubic-bezier(0.68, -0.6, 0.32, 1.6);
+      --dur-fast:    0.18s;
+      --dur-med:     0.32s;
+      --dur-spring:  0.42s;
+
+      /* ── Radius (squircle feel) ── */
+      --r-xs:  8px;
+      --r-sm:  12px;
+      --r-md:  18px;
+      --r-lg:  24px;
+      --r-xl:  32px;
+      --r-pill:999px;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after {
+      box-sizing: border-box; margin: 0; padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+                   -apple-system, BlinkMacSystemFont, 'SF Pro Rounded',
+                   system-ui, sans-serif;
+      color: var(--text-primary);
+    }
+
+    /* ================================================
+       BACKGROUND — layered gradient mesh
+    ================================================ */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: -2;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 0%,   rgba(255,209,220,0.65) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 10%,  rgba(224,247,250,0.55) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(243,229,245,0.45) 0%, transparent 60%),
+        linear-gradient(160deg, #FFF0F5 0%, #F0FAFF 50%, #FAF0FF 100%);
+    }
+
+    /* Animated floating blobs */
+    body::after {
+      content: '';
+      position: fixed; inset: 0; z-index: -1;
+      background:
+        radial-gradient(circle 180px at 15% 20%, rgba(255,143,171,0.18) 0%, transparent 70%),
+        radial-gradient(circle 140px at 85% 75%, rgba(77,208,225,0.14) 0%, transparent 70%);
+      animation: blob-drift 12s ease-in-out infinite alternate;
+    }
+    @keyframes blob-drift {
+      from { transform: translate(0,0) scale(1); }
+      to   { transform: translate(20px, -15px) scale(1.08); }
+    }
+
+    /* ================================================
+       APP SHELL
+    ================================================ */
+    #app {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      position: relative; overflow: hidden;
+    }
+
+    /* ── Main Content ── */
+    #main-content {
+      flex: 1; overflow: hidden; position: relative;
+      padding-top: var(--safe-top);
+    }
+
+    /* ================================================
+       VIEW SYSTEM
+    ================================================ */
+    .view {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      overflow-y: auto; overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      opacity: 0; pointer-events: none;
+      transform: translateY(10px) scale(0.99);
+      transition:
+        opacity  var(--dur-med) var(--ease-smooth),
+        transform var(--dur-med) var(--ease-smooth);
+      will-change: opacity, transform;
+    }
+    .view.active {
+      opacity: 1; pointer-events: all;
+      transform: translateY(0) scale(1);
+    }
+
+    /* ================================================
+       BOTTOM TAB BAR — Mobile
+    ================================================ */
+    #tab-bar {
+      position: relative; z-index: 100;
+      height: calc(var(--tab-height) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(200%);
+      -webkit-backdrop-filter: blur(24px) saturate(200%);
+      border-top: 1px solid var(--glass-border);
+      display: flex; align-items: stretch;
+      box-shadow: 0 -6px 24px rgba(255,107,157,0.10);
+    }
+
+    .tab-btn {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; border: none; background: transparent;
+      padding: 8px; position: relative;
+      transition: transform var(--dur-fast) var(--ease-spring);
+      -webkit-user-select: none; user-select: none;
+    }
+    .tab-btn:active { transform: scale(0.88); }
+
+    .tab-pip {
+      position: absolute; top: 7px;
+      width: 28px; height: 3px;
+      background: linear-gradient(90deg, var(--melody-vivid), var(--usahana-teal));
+      border-radius: var(--r-pill);
+      opacity: 0; transform: scaleX(0.4);
+      transition:
+        opacity  var(--dur-med) var(--ease-smooth),
+        transform var(--dur-spring) var(--ease-spring);
+    }
+    .tab-btn.active .tab-pip { opacity: 1; transform: scaleX(1); }
+
+    .tab-icon {
+      width: 26px; height: 26px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .tab-icon svg {
+      width: 100%; height: 100%;
+      stroke: var(--text-muted); fill: none; stroke-width: 2;
+      transition: stroke var(--dur-fast) var(--ease-smooth),
+                  transform var(--dur-spring) var(--ease-spring);
+    }
+    .tab-btn.active .tab-icon svg {
+      stroke: var(--melody-vivid);
+      transform: scale(1.12) translateY(-1px);
+    }
+
+    .tab-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--text-muted);
+      transition: color var(--dur-fast) var(--ease-smooth);
+    }
+    .tab-btn.active .tab-label { color: var(--melody-vivid); }
+
+    /* ================================================
+       VIEW HEADER
+    ================================================ */
+    .view-header {
+      position: sticky; top: 0; z-index: 50;
+      padding: 18px 20px 14px;
+      background: rgba(255,248,252,0.65);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-bottom: 1px solid rgba(255,209,220,0.30);
+    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; }
+    .view-title {
+      font-size: 28px; font-weight: 900; letter-spacing: -0.6px;
+      background: linear-gradient(135deg, var(--melody-vivid) 0%, #B06DDE 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header-character { width: 44px; height: 44px; }
+
+    /* ================================================
+       CALENDAR VIEW
+    ================================================ */
+    .calendar-nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px 8px;
+    }
+    .cal-nav-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none;
+      background: var(--glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--dur-fast) var(--ease-smooth);
+      -webkit-user-select: none; user-select: none;
+    }
+    .cal-nav-btn:active { transform: scale(0.88); background: var(--melody-blush); }
+    .cal-nav-btn svg { width: 16px; height: 16px; stroke: var(--melody-vivid); fill: none; stroke-width: 2.5; }
+
+    .month-year-display { text-align: center; }
+    .month-name { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary); }
+    .year-name  { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 1px; }
+
+    /* ── Grid ── */
+    .calendar-grid { padding: 6px 14px 0; }
+    .cal-day-headers {
+      display: grid; grid-template-columns: repeat(7,1fr);
+      margin-bottom: 6px;
+    }
+    .cal-day-header {
+      text-align: center; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--text-secondary); padding: 4px 0;
+    }
+    .cal-day-header:first-child { color: var(--melody-mid); }
+    .cal-day-header:last-child  { color: var(--usahana-teal); }
+
+    .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
+
+    .cal-day {
+      aspect-ratio: 1; min-height: 42px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border-radius: var(--r-md); border: none; background: transparent; cursor: pointer;
+      position: relative;
+      transition: all var(--dur-fast) var(--ease-spring);
+      -webkit-user-select: none; user-select: none;
+    }
+    .cal-day:active { transform: scale(0.84); }
+    .cal-day.empty { pointer-events: none; }
+
+    .cal-day.today {
+      background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
+      box-shadow: 0 4px 18px rgba(255,107,157,0.42);
+    }
+    .cal-day.selected:not(.today) {
+      background: rgba(255,209,220,0.55);
+      box-shadow: var(--shadow-sm);
+    }
+    .cal-day:not(.today):not(.empty):not(.selected):hover,
+    .cal-day:not(.today):not(.empty):not(.selected):focus-visible {
+      background: rgba(255,209,220,0.35);
+    }
+
+    /* Event dot */
+    .cal-day.has-events::after {
+      content: ''; position: absolute; bottom: 5px;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--melody-vivid);
+    }
+    .cal-day.today.has-events::after { background: rgba(255,255,255,0.85); }
+
+    .day-num {
+      font-size: 15px; font-weight: 600; line-height: 1;
+      color: var(--text-primary); pointer-events: none;
+    }
+    .cal-day.other-month .day-num { color: var(--text-muted); }
+    .cal-day.sunday:not(.today)    .day-num { color: var(--melody-mid); }
+    .cal-day.saturday:not(.today)  .day-num { color: var(--usahana-teal); }
+    .cal-day.today                 .day-num { color: #fff; font-weight: 800; }
+
+    /* ── Agenda Strip ── */
+    .cal-agenda-strip {
+      padding: 14px 16px 20px;
+      border-top: 1px solid rgba(255,209,220,0.25);
+      margin-top: 8px;
+    }
+    .strip-title {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px;
+    }
+    .strip-events { display: flex; flex-direction: column; gap: 7px; }
+
+    .strip-event-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 14px;
+      background: var(--glass);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border); border-radius: var(--r-md);
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-smooth);
+    }
+    .strip-event-item:active { transform: scale(0.97); background: rgba(255,209,220,0.5); }
+    .strip-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--melody-vivid), var(--usahana-teal));
+    }
+    .strip-event-title { font-size: 14px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .strip-event-time  { font-size: 11px; color: var(--text-secondary); flex-shrink: 0; font-weight: 500; }
+
+    .strip-empty-msg { font-size: 13px; color: var(--text-muted); padding: 8px 0 4px; }
+
+    .add-strip-btn {
+      width: 100%; padding: 12px;
+      background: rgba(255,209,220,0.25);
+      border: 1.5px dashed rgba(255,107,157,0.35);
+      border-radius: var(--r-md); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+      color: var(--melody-vivid); font-size: 14px; font-weight: 600;
+      transition: all var(--dur-fast) var(--ease-smooth);
+      font-family: inherit;
+      -webkit-user-select: none; user-select: none;
+      margin-top: 4px;
+    }
+    .add-strip-btn:active { background: rgba(255,209,220,0.5); transform: scale(0.98); }
+    .add-strip-btn svg { width: 15px; height: 15px; stroke: var(--melody-vivid); fill: none; stroke-width: 2.5; }
+
+    /* ================================================
+       NOTES VIEW
+    ================================================ */
+    .search-wrap { padding: 10px 16px 14px; }
+    .search-bar {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: var(--r-pill);
+      padding: 11px 16px; box-shadow: var(--shadow-sm);
+      transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+    }
+    .search-bar:focus-within {
+      border-color: rgba(255,107,157,0.5);
+      box-shadow: 0 0 0 3px rgba(255,107,157,0.12), var(--shadow-sm);
+    }
+    .search-bar svg { width: 16px; height: 16px; stroke: var(--text-muted); fill: none; flex-shrink: 0; }
+    .search-input {
+      flex: 1; border: none; background: transparent;
+      font-size: 15px; color: var(--text-primary); outline: none;
+      -webkit-appearance: none; font-family: inherit;
+    }
+    .search-input::placeholder { color: var(--text-muted); }
+
+    /* ── Note Cards ── */
+    .notes-list { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 9px; }
+
+    .date-group-label {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-secondary);
+      padding: 6px 4px 2px;
+    }
+
+    .note-card {
+      background: var(--glass);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border); border-radius: var(--r-lg);
+      padding: 15px 15px 14px 18px;
+      cursor: pointer; position: relative; overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--dur-fast) var(--ease-smooth);
+    }
+    .note-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
+      background: linear-gradient(180deg, var(--melody-vivid), var(--usahana-teal));
+    }
+    .note-card:active { transform: scale(0.975); background: rgba(255,209,220,0.45); }
+
+    .note-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+    .note-card-title  { font-size: 15px; font-weight: 700; flex: 1; margin-right: 8px; line-height: 1.3; }
+    .note-card-date   { font-size: 11px; color: var(--text-secondary); flex-shrink: 0; font-weight: 500; }
+    .note-card-preview {
+      font-size: 13px; color: var(--text-secondary); line-height: 1.55;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .note-card-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 8px; font-size: 12px; color: var(--melody-vivid);
+      font-weight: 600; text-decoration: none;
+    }
+    .note-card-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+
+    /* ── Empty State ── */
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      padding: 48px 28px; gap: 12px; text-align: center;
+    }
+    .empty-state-title    { font-size: 17px; font-weight: 700; color: var(--text-secondary); }
+    .empty-state-subtitle { font-size: 14px; color: var(--text-muted); line-height: 1.55; }
+
+    /* ================================================
+       QUICK ADD VIEW
+    ================================================ */
+    #view-quick {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+    }
+    .quick-hero {
+      display: flex; flex-direction: column; align-items: center; gap: 22px;
+      padding: 36px 24px 28px; width: 100%;
+    }
+    .quick-characters { display: flex; gap: 20px; align-items: flex-end; }
+    .quick-title {
+      font-size: 27px; font-weight: 900; text-align: center;
+      background: linear-gradient(135deg, var(--melody-vivid) 0%, #B06DDE 55%, var(--usahana-teal) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      letter-spacing: -0.5px; line-height: 1.2;
+    }
+    .quick-subtitle { font-size: 14px; color: var(--text-secondary); text-align: center; line-height: 1.55; }
+
+    .fab-xl {
+      width: 76px; height: 76px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 10px 36px rgba(255,107,157,0.50);
+      transition: all var(--dur-spring) var(--ease-spring);
+      -webkit-user-select: none; user-select: none;
+    }
+    .fab-xl:active { transform: scale(0.88); box-shadow: 0 4px 16px rgba(255,107,157,0.40); }
+    .fab-xl svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 2.5; }
+
+    .quick-recent { width: 100%; padding: 0 16px 24px; }
+    .quick-recent-label {
+      font-size: 11px; font-weight: 800; letter-spacing: 0.07em;
+      text-transform: uppercase; color: var(--text-secondary);
+      margin-bottom: 10px; padding: 0 4px;
+    }
+
+    /* ================================================
+       BOTTOM SHEETS & OVERLAY
+    ================================================ */
+    .overlay {
+      position: fixed; inset: 0; z-index: 200;
+      background: rgba(30, 10, 30, 0.32);
+      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+      opacity: 0; pointer-events: none;
+      transition: opacity var(--dur-med) var(--ease-smooth);
+    }
+    .overlay.active { opacity: 1; pointer-events: all; }
+
+    .sheet {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+      background: var(--glass-deep);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      border-top: 1px solid var(--glass-border);
+      box-shadow: 0 -12px 48px rgba(255,107,157,0.18);
+      transform: translateY(100%);
+      transition: transform var(--dur-spring) var(--ease-spring);
+      max-height: 90vh;
+      display: flex; flex-direction: column;
+      padding-bottom: var(--safe-bottom);
+      will-change: transform;
+    }
+    .sheet.active { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 36px; height: 4px; border-radius: var(--r-pill);
+      background: rgba(0,0,0,0.10); margin: 12px auto 0; flex-shrink: 0;
+    }
+    .sheet-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px 12px; flex-shrink: 0;
+    }
+    .sheet-title { font-size: 18px; font-weight: 800; color: var(--text-primary); }
+    .sheet-sub   { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 2px; }
+
+    .sheet-x {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: none; background: rgba(0,0,0,0.06); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--dur-fast);
+      -webkit-user-select: none; user-select: none;
+    }
+    .sheet-x:active { background: rgba(0,0,0,0.12); }
+    .sheet-x svg { width: 14px; height: 14px; stroke: var(--text-secondary); fill: none; stroke-width: 2.5; }
+
+    .sheet-scroll {
+      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      padding: 0 16px 8px;
+    }
+    .sheet-footer {
+      padding: 12px 16px 4px; flex-shrink: 0;
+      border-top: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* ── Event list in agenda ── */
+    .evt-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.045);
+    }
+    .evt-item:last-child { border-bottom: none; }
+    .evt-dot {
+      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
+      background: linear-gradient(135deg, var(--melody-vivid), var(--usahana-teal));
+    }
+    .evt-body { flex: 1; min-width: 0; }
+    .evt-title  { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+    .evt-time   { font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; font-weight: 500; }
+    .evt-notes  { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: 5px; }
+    .evt-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 12px; color: var(--melody-vivid); text-decoration: none;
+      font-weight: 600; margin-top: 6px;
+    }
+    .evt-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5; }
+    .evt-del {
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: rgba(255,107,107,0.10); cursor: pointer; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--dur-fast);
+      -webkit-user-select: none; user-select: none;
+    }
+    .evt-del:active { background: rgba(255,107,107,0.22); }
+    .evt-del svg { width: 13px; height: 13px; stroke: #FF6B6B; fill: none; stroke-width: 2.5; }
+
+    /* ── Inline Add Form ── */
+    .inline-form {
+      background: rgba(255,240,248,0.70); border: 1.5px solid rgba(255,209,220,0.5);
+      border-radius: var(--r-lg); padding: 16px; margin: 10px 0;
+      display: none;
+    }
+    .inline-form.show { display: block; }
+
+    /* ── Form Elements ── */
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block; font-size: 11px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-secondary); margin-bottom: 6px;
+    }
+    .form-input, .form-textarea {
+      width: 100%; padding: 12px 14px;
+      background: rgba(255,255,255,0.82);
+      border: 1.5px solid rgba(255,209,220,0.55);
+      border-radius: var(--r-md); font-size: 15px;
+      color: var(--text-primary); outline: none;
+      transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+      -webkit-appearance: none; font-family: inherit;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--melody-vivid);
+      box-shadow: 0 0 0 3px rgba(255,107,157,0.14);
+    }
+    .form-input.error { border-color: #FF6B6B; box-shadow: 0 0 0 3px rgba(255,107,107,0.14); }
+    .form-textarea { resize: none; line-height: 1.6; min-height: 110px; }
+
+    .time-row { display: flex; gap: 10px; }
+    .time-row .form-group { flex: 1; }
+    .time-row .form-group:last-child { flex: 2; }
+
+    .btn-primary {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
+      border: none; border-radius: var(--r-md);
+      color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 5px 22px rgba(255,107,157,0.38);
+      transition: all var(--dur-fast) var(--ease-smooth);
+      font-family: inherit;
+      -webkit-user-select: none; user-select: none;
+    }
+    .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(255,107,157,0.28); }
+
+    .btn-danger {
+      padding: 13px 18px; background: transparent;
+      border: 1.5px solid #FF6B6B; border-radius: var(--r-md);
+      color: #FF6B6B; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all var(--dur-fast);
+      font-family: inherit;
+      -webkit-user-select: none; user-select: none;
+    }
+    .btn-danger:active { background: rgba(255,107,107,0.10); transform: scale(0.97); }
+
+    .btn-row { display: flex; gap: 10px; align-items: stretch; }
+    .btn-row .btn-primary { flex: 1; }
+
+    /* ================================================
+       DESKTOP SIDEBAR LAYOUT
+    ================================================ */
+    @media (min-width: 768px) {
+      #app { flex-direction: row; }
+
+      #sidebar {
+        display: flex !important;
+        width: var(--sidebar-w); height: 100%; flex-direction: column;
+        background: var(--glass);
+        backdrop-filter: blur(28px) saturate(200%);
+        -webkit-backdrop-filter: blur(28px) saturate(200%);
+        border-right: 1px solid var(--glass-border);
+        flex-shrink: 0; z-index: 10;
+        box-shadow: 4px 0 24px rgba(255,107,157,0.08);
+      }
+
+      .sb-logo {
+        padding: 32px 22px 20px;
+        border-bottom: 1px solid var(--glass-border);
+        display: flex; align-items: center; gap: 12px;
+      }
+      .sb-app-name {
+        font-size: 18px; font-weight: 900; letter-spacing: -0.4px;
+        background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        background-clip: text; line-height: 1.1;
+      }
+      .sb-tagline { font-size: 10px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+
+      .sb-nav { flex: 1; padding: 16px 10px; display: flex; flex-direction: column; gap: 3px; }
+
+      .sb-btn {
+        display: flex; align-items: center; gap: 12px;
+        padding: 12px 13px; border-radius: var(--r-md); border: none;
+        background: transparent; cursor: pointer; width: 100%; text-align: left;
+        transition: all var(--dur-fast) var(--ease-smooth);
+        -webkit-user-select: none; user-select: none;
+      }
+      .sb-btn:hover { background: rgba(255,209,220,0.30); }
+      .sb-btn.active {
+        background: linear-gradient(135deg, rgba(255,107,157,0.10), rgba(176,109,222,0.07));
+        box-shadow: inset 0 0 0 1px rgba(255,107,157,0.18);
+      }
+      .sb-icon {
+        width: 36px; height: 36px; border-radius: var(--r-sm);
+        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        background: rgba(255,255,255,0.6);
+        transition: background var(--dur-fast);
+      }
+      .sb-btn.active .sb-icon {
+        background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
+      }
+      .sb-icon svg { width: 18px; height: 18px; stroke: var(--text-muted); fill: none; stroke-width: 2; transition: stroke var(--dur-fast); }
+      .sb-btn.active .sb-icon svg { stroke: #fff; }
+      .sb-label { font-size: 14px; font-weight: 600; color: var(--text-secondary); transition: color var(--dur-fast); }
+      .sb-btn.active .sb-label { color: var(--melody-vivid); }
+
+      .sb-footer { padding: 16px 20px; border-top: 1px solid var(--glass-border); }
+      .sb-footer-inner { display: flex; align-items: center; gap: 10px; }
+      .sb-footer-text { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+      .sb-footer-text strong { color: var(--text-secondary); }
+
+      #main-content { flex: 1; overflow: hidden; padding-top: 0; }
+      #tab-bar { display: none !important; }
+
+      /* Desktop sheet positioning */
+      .sheet {
+        max-width: 480px;
+        left: calc(var(--sidebar-w) + ((100% - var(--sidebar-w) - 480px) / 2));
+        right: auto; width: 480px;
+        border-radius: var(--r-xl);
+        bottom: 24px;
+        transform: translateY(calc(100% + 24px));
+      }
+      .sheet.active { transform: translateY(0); }
+    }
+
+    /* Hide sidebar on mobile */
+    #sidebar { display: none; }
+
+    /* ================================================
+       ANIMATIONS
+    ================================================ */
+    @keyframes float-y {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-9px); }
+    }
+    @keyframes pop-in {
+      0%   { transform: scale(0.78) translateY(6px); opacity: 0; }
+      65%  { transform: scale(1.04) translateY(-1px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes shimmer {
+      0%   { background-position: -200% center; }
+      100% { background-position:  200% center; }
+    }
+
+    .float-anim { animation: float-y 3.2s ease-in-out infinite; }
+    .pop-in     { animation: pop-in 0.38s var(--ease-spring) both; }
+
+    /* ── Staggered card entrance ── */
+    .note-card:nth-child(1) { animation-delay: 0.00s; }
+    .note-card:nth-child(2) { animation-delay: 0.04s; }
+    .note-card:nth-child(3) { animation-delay: 0.08s; }
+    .note-card:nth-child(4) { animation-delay: 0.12s; }
+    .note-card:nth-child(5) { animation-delay: 0.16s; }
+
+    /* ================================================
+       SCROLLBARS
+    ================================================ */
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.18); border-radius: 2px; }
+
+    /* ================================================
+       KEYBOARD FIX
+    ================================================ */
+    @supports (height: 100dvh) {
+      html, body { height: 100dvh; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ====================================================
+     SVG DEFS (reusable icons)
+==================================================== -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <!-- Calendar icon -->
+    <symbol id="ic-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="3"/>
+      <line x1="3" y1="9" x2="21" y2="9"/>
+      <line x1="8" y1="2" x2="8" y2="6"/>
+      <line x1="16" y1="2" x2="16" y2="6"/>
+    </symbol>
+    <!-- Notes icon -->
+    <symbol id="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+    </symbol>
+    <!-- Plus icon -->
+    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <!-- Chevron left -->
+    <symbol id="ic-chevron-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <polyline points="15 18 9 12 15 6"/>
+    </symbol>
+    <!-- Chevron right -->
+    <symbol id="ic-chevron-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <polyline points="9 18 15 12 9 6"/>
+    </symbol>
+    <!-- X close -->
+    <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </symbol>
+    <!-- Search -->
+    <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </symbol>
+    <!-- Trash -->
+    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <polyline points="3 6 5 6 21 6"/>
+      <path d="M19 6l-1 14H6L5 6"/>
+      <path d="M10 11v6"/><path d="M14 11v6"/>
+    </symbol>
+    <!-- External link -->
+    <symbol id="ic-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      <polyline points="15 3 21 3 21 9"/>
+      <line x1="10" y1="14" x2="21" y2="3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- ====================================================
+     APP ROOT
+==================================================== -->
+<div id="app">
+
+  <!-- ============================================
+       DESKTOP SIDEBAR
+  ============================================ -->
+  <aside id="sidebar" role="navigation" aria-label="Main Navigation">
+
+    <!-- Logo -->
+    <div class="sb-logo">
+      <!-- My Melody SVG logo mark -->
+      <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="20" cy="24" rx="12.5" ry="11.5" fill="#FFD1DC"/>
+        <path d="M7.5 22 Q7.5 11 20 11 Q32.5 11 32.5 22" fill="#FF8FAB"/>
+        <ellipse cx="11.5" cy="12" rx="5" ry="6.5" fill="#FF8FAB"/>
+        <ellipse cx="28.5" cy="12" rx="5" ry="6.5" fill="#FF8FAB"/>
+        <ellipse cx="11.5" cy="12" rx="2.8" ry="4" fill="#FFD1DC"/>
+        <ellipse cx="28.5" cy="12" rx="2.8" ry="4" fill="#FFD1DC"/>
+        <ellipse cx="16" cy="25" rx="2.3" ry="2.5" fill="#1a1a2e"/>
+        <ellipse cx="24" cy="25" rx="2.3" ry="2.5" fill="#1a1a2e"/>
+        <circle cx="16.9" cy="24.2" r="0.8" fill="white"/>
+        <circle cx="24.9" cy="24.2" r="0.8" fill="white"/>
+        <ellipse cx="20" cy="29" rx="1.7" ry="1.1" fill="#FF6B9D"/>
+        <!-- Bow -->
+        <path d="M16 16 L10 12 L16 14.5Z" fill="#FF6B9D"/>
+        <path d="M24 16 L30 12 L24 14.5Z" fill="#FF6B9D"/>
+        <circle cx="20" cy="15.5" r="2.2" fill="#FF6B9D"/>
+      </svg>
+      <div>
+        <div class="sb-app-name">Melo-Hana</div>
+        <div class="sb-tagline">Meeting Hub ✿</div>
+      </div>
+    </div>
+
+    <!-- Nav items -->
+    <nav class="sb-nav">
+      <button class="sb-btn active" data-tab="calendar">
+        <div class="sb-icon"><svg><use href="#ic-cal"/></svg></div>
+        <span class="sb-label">Calendar</span>
+      </button>
+      <button class="sb-btn" data-tab="notes">
+        <div class="sb-icon"><svg><use href="#ic-note"/></svg></div>
+        <span class="sb-label">Notes</span>
+      </button>
+      <button class="sb-btn" data-tab="quick">
+        <div class="sb-icon"><svg><use href="#ic-plus"/></svg></div>
+        <span class="sb-label">Quick Add</span>
+      </button>
+    </nav>
+
+    <!-- Footer with Usahana -->
+    <div class="sb-footer">
+      <div class="sb-footer-inner">
+        <!-- Usahana mini SVG -->
+        <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="16" cy="21" rx="11" ry="10" fill="#E0F7FA"/>
+          <ellipse cx="9" cy="9" rx="4" ry="6.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.2"/>
+          <ellipse cx="23" cy="9" rx="4" ry="6.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.2"/>
+          <ellipse cx="9" cy="9" rx="2" ry="4" fill="#FFB3C8"/>
+          <ellipse cx="23" cy="9" rx="2" ry="4" fill="#FFB3C8"/>
+          <circle cx="12.5" cy="21" r="2" fill="#2d2d2d"/>
+          <circle cx="19.5" cy="21" r="2" fill="#2d2d2d"/>
+          <circle cx="13.2" cy="20.3" r="0.7" fill="white"/>
+          <circle cx="20.2" cy="20.3" r="0.7" fill="white"/>
+          <ellipse cx="16" cy="24.2" r="1.3" rx="1.3" ry="0.9" fill="#FFB3C8"/>
+          <!-- flower -->
+          <circle cx="23" cy="4"  r="1.8" fill="#FFEB3B" opacity="0.9"/>
+          <circle cx="25" cy="2.8" r="1.4" fill="#FF8FAB" opacity="0.9"/>
+          <circle cx="25.2" cy="5.3" r="1.4" fill="#B2EBF2" opacity="0.9"/>
+          <circle cx="23.5" cy="6.5" r="1.4" fill="#C8E6C9" opacity="0.9"/>
+          <circle cx="21.2" cy="5.5" r="1.4" fill="#E1BEE7" opacity="0.9"/>
+        </svg>
+        <div class="sb-footer-text">
+          <strong>Melo-Hana v1.0</strong><br>Stay Kawaii ✿
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============================================
+       MAIN CONTENT AREA
+  ============================================ -->
+  <main id="main-content">
+
+    <!-- ==========================================
+         TAB 1: CALENDAR
+    ========================================== -->
+    <section id="view-calendar" class="view active" role="main" aria-label="Calendar">
+
+      <!-- Header -->
+      <div class="view-header">
+        <div class="header-row">
+          <h1 class="view-title">Calendar</h1>
+          <!-- My Melody header accent -->
+          <svg class="header-character" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="24" cy="30" rx="15" ry="14" fill="#FFD1DC"/>
+            <path d="M9 28 Q9 15 24 15 Q39 15 39 28" fill="#FF8FAB"/>
+            <ellipse cx="14.5" cy="17" rx="6.5" ry="8" fill="#FF8FAB"/>
+            <ellipse cx="33.5" cy="17" rx="6.5" ry="8" fill="#FF8FAB"/>
+            <ellipse cx="14.5" cy="17" rx="3.5" ry="5" fill="#FFD1DC"/>
+            <ellipse cx="33.5" cy="17" rx="3.5" ry="5" fill="#FFD1DC"/>
+            <ellipse cx="19.5" cy="31" rx="3" ry="3.2" fill="#1a1a2e"/>
+            <ellipse cx="28.5" cy="31" rx="3" ry="3.2" fill="#1a1a2e"/>
+            <circle cx="20.8" cy="30.0" r="1.0" fill="white"/>
+            <circle cx="29.8" cy="30.0" r="1.0" fill="white"/>
+            <ellipse cx="24"  cy="36"  rx="2.2" ry="1.5" fill="#FF6B9D"/>
+            <path d="M20 21.5 L12.5 16.5 L20 19.5Z" fill="#FF6B9D"/>
+            <path d="M28 21.5 L35.5 16.5 L28 19.5Z" fill="#FF6B9D"/>
+            <circle cx="24" cy="21" r="3" fill="#FF6B9D"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Month nav -->
+      <div class="calendar-nav">
+        <button class="cal-nav-btn" id="prevMonthBtn" aria-label="Previous month">
+          <svg><use href="#ic-chevron-l"/></svg>
+        </button>
+        <div class="month-year-display">
+          <div class="month-name" id="monthName">—</div>
+          <div class="year-name"  id="yearName">—</div>
+        </div>
+        <button class="cal-nav-btn" id="nextMonthBtn" aria-label="Next month">
+          <svg><use href="#ic-chevron-r"/></svg>
+        </button>
+      </div>
+
+      <!-- Grid -->
+      <div class="calendar-grid">
+        <div class="cal-day-headers">
+          <div class="cal-day-header">Su</div>
+          <div class="cal-day-header">Mo</div>
+          <div class="cal-day-header">Tu</div>
+          <div class="cal-day-header">We</div>
+          <div class="cal-day-header">Th</div>
+          <div class="cal-day-header">Fr</div>
+          <div class="cal-day-header">Sa</div>
+        </div>
+        <div class="cal-days" id="calDays"></div>
+      </div>
+
+      <!-- Agenda strip -->
+      <div class="cal-agenda-strip">
+        <div class="strip-title" id="stripTitle">Today</div>
+        <div class="strip-events" id="stripEvents"></div>
+      </div>
+
+    </section>
+
+    <!-- ==========================================
+         TAB 2: NOTES
+    ========================================== -->
+    <section id="view-notes" class="view" role="main" aria-label="Meeting Notes">
+
+      <!-- Header -->
+      <div class="view-header">
+        <div class="header-row">
+          <h1 class="view-title">Notes</h1>
+          <!-- Usahana header accent -->
+          <svg class="header-character" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="24" cy="32" rx="15" ry="14" fill="#E0F7FA"/>
+            <ellipse cx="13" cy="13" rx="6" ry="9.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.5"/>
+            <ellipse cx="35" cy="13" rx="6" ry="9.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.5"/>
+            <ellipse cx="13" cy="13" rx="3" ry="6" fill="#FFB3C8"/>
+            <ellipse cx="35" cy="13" rx="3" ry="6" fill="#FFB3C8"/>
+            <circle cx="19.5" cy="32" r="3" fill="#2d2d2d"/>
+            <circle cx="28.5" cy="32" r="3" fill="#2d2d2d"/>
+            <circle cx="20.7" cy="30.8" r="1.0" fill="white"/>
+            <circle cx="29.7" cy="30.8" r="1.0" fill="white"/>
+            <ellipse cx="24" cy="37" rx="2.2" ry="1.5" fill="#FFB3C8"/>
+            <!-- rainbow bouquet -->
+            <circle cx="35" cy="5"  r="2.5" fill="#FFEB3B" opacity="0.95"/>
+            <circle cx="38" cy="3"  r="2"   fill="#FF8FAB" opacity="0.95"/>
+            <circle cx="39" cy="6.5" r="2"  fill="#B2EBF2" opacity="0.95"/>
+            <circle cx="37" cy="9"  r="2"   fill="#C8E6C9" opacity="0.95"/>
+            <circle cx="33.5" cy="8" r="2"  fill="#E1BEE7" opacity="0.95"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-wrap">
+        <div class="search-bar">
+          <svg><use href="#ic-search"/></svg>
+          <input type="search" class="search-input" id="notesSearch"
+            placeholder="Search meetings…" autocomplete="off" autocorrect="off" spellcheck="false">
+        </div>
+      </div>
+
+      <!-- Notes list (populated by JS) -->
+      <div class="notes-list" id="notesList"></div>
+
+    </section>
+
+    <!-- ==========================================
+         TAB 3: QUICK ADD
+    ========================================== -->
+    <section id="view-quick" class="view" role="main" aria-label="Quick Add">
+
+      <div class="quick-hero">
+        <!-- Characters -->
+        <div class="quick-characters float-anim" aria-hidden="true">
+          <!-- My Melody large -->
+          <svg width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="35" cy="44" rx="20" ry="19" fill="#FFD1DC"/>
+            <path d="M15 41 Q15 22 35 22 Q55 22 55 41" fill="#FF8FAB"/>
+            <ellipse cx="20" cy="24" rx="8.5" ry="10.5" fill="#FF8FAB"/>
+            <ellipse cx="50" cy="24" rx="8.5" ry="10.5" fill="#FF8FAB"/>
+            <ellipse cx="20" cy="24" rx="5"   rx="5"   ry="6.5" fill="#FFD1DC"/>
+            <ellipse cx="50" cy="24" rx="5"   ry="6.5" fill="#FFD1DC"/>
+            <ellipse cx="28.5" cy="45" rx="4"  ry="4.4" fill="#1a1a2e"/>
+            <ellipse cx="41.5" cy="45" rx="4"  ry="4.4" fill="#1a1a2e"/>
+            <circle cx="30.3" cy="43.6" r="1.4" fill="white"/>
+            <circle cx="43.3" cy="43.6" r="1.4" fill="white"/>
+            <ellipse cx="35" cy="52" rx="3" ry="2" fill="#FF6B9D"/>
+            <path d="M28 31 L18 25 L28 28Z" fill="#FF6B9D"/>
+            <path d="M42 31 L52 25 L42 28Z" fill="#FF6B9D"/>
+            <circle cx="35" cy="30" r="4" fill="#FF6B9D"/>
+          </svg>
+
+          <!-- Sparkle -->
+          <svg width="26" height="26" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13 2 L15 11 L24 13 L15 15 L13 24 L11 15 L2 13 L11 11Z" fill="#FFD700" opacity="0.85"/>
+          </svg>
+
+          <!-- Usahana large -->
+          <svg width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="35" cy="46" rx="20" ry="19" fill="#E0F7FA"/>
+            <ellipse cx="19" cy="19" rx="7.5" ry="12" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="2"/>
+            <ellipse cx="51" cy="19" rx="7.5" ry="12" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="2"/>
+            <ellipse cx="19" cy="19" rx="3.8" ry="7.5" fill="#FFB3C8"/>
+            <ellipse cx="51" cy="19" rx="3.8" ry="7.5" fill="#FFB3C8"/>
+            <circle cx="27.5" cy="46" r="4" fill="#2d2d2d"/>
+            <circle cx="42.5" cy="46" r="4" fill="#2d2d2d"/>
+            <circle cx="29.2" cy="44.4" r="1.4" fill="white"/>
+            <circle cx="44.2" cy="44.4" r="1.4" fill="white"/>
+            <ellipse cx="35" cy="52" rx="3" ry="2" fill="#FFB3C8"/>
+            <!-- flower -->
+            <circle cx="51"  cy="8"   r="3.5" fill="#FFEB3B" opacity="0.95"/>
+            <circle cx="55"  cy="5.5" r="2.8" fill="#FF8FAB" opacity="0.95"/>
+            <circle cx="56"  cy="10"  r="2.8" fill="#B2EBF2" opacity="0.95"/>
+            <circle cx="53.5" cy="13" r="2.8" fill="#C8E6C9" opacity="0.95"/>
+            <circle cx="49"  cy="12" r="2.8"  fill="#E1BEE7" opacity="0.95"/>
+          </svg>
+        </div>
+
+        <div>
+          <h2 class="quick-title">Meeting Now?<br>Capture It Fast ✿</h2>
+          <p class="quick-subtitle">One tap to open a blank note<br>and start capturing.</p>
+        </div>
+
+        <!-- Big FAB -->
+        <button class="fab-xl" id="fabQuickAdd" aria-label="Start new meeting note">
+          <svg><use href="#ic-plus"/></svg>
+        </button>
+      </div>
+
+      <!-- Recent meetings -->
+      <div class="quick-recent" id="quickRecent"></div>
+
+    </section>
+
+  </main>
+
+  <!-- ============================================
+       BOTTOM TAB BAR (Mobile)
+  ============================================ -->
+  <nav id="tab-bar" role="navigation" aria-label="Tab navigation">
+    <button class="tab-btn active" data-tab="calendar" aria-label="Calendar">
+      <div class="tab-pip"></div>
+      <div class="tab-icon"><svg><use href="#ic-cal"/></svg></div>
+      <span class="tab-label">Calendar</span>
+    </button>
+    <button class="tab-btn" data-tab="notes" aria-label="Notes">
+      <div class="tab-pip"></div>
+      <div class="tab-icon"><svg><use href="#ic-note"/></svg></div>
+      <span class="tab-label">Notes</span>
+    </button>
+    <button class="tab-btn" data-tab="quick" aria-label="Quick Add">
+      <div class="tab-pip"></div>
+      <div class="tab-icon"><svg><use href="#ic-plus"/></svg></div>
+      <span class="tab-label">Quick Add</span>
+    </button>
+  </nav>
+
+  <!-- ============================================
+       OVERLAY
+  ============================================ -->
+  <div class="overlay" id="overlay"></div>
+
+  <!-- ============================================
+       SHEET: Daily Agenda
+  ============================================ -->
+  <div class="sheet" id="agendaSheet" role="dialog" aria-modal="true" aria-label="Daily agenda">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="agendaTitle">Meetings</div>
+        <div class="sheet-sub"   id="agendaDate"></div>
+      </div>
+      <button class="sheet-x" id="closeAgenda" aria-label="Close"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="sheet-scroll" id="agendaBody"></div>
+    <div class="sheet-footer" id="agendaFooter"></div>
+  </div>
+
+  <!-- ============================================
+       SHEET: Note Editor
+  ============================================ -->
+  <div class="sheet" id="noteSheet" role="dialog" aria-modal="true" aria-label="Meeting note editor">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <div>
+        <div class="sheet-title" id="noteSheetTitle">New Meeting</div>
+        <div class="sheet-sub"   id="noteSheetDate"></div>
+      </div>
+      <button class="sheet-x" id="closeNote" aria-label="Close"><svg><use href="#ic-x"/></svg></button>
+    </div>
+    <div class="sheet-scroll">
+      <div class="form-group">
+        <label class="form-label" for="fTitle">Meeting Title</label>
+        <input type="text" class="form-input" id="fTitle" placeholder="e.g. Weekly Sync" autocomplete="off">
+      </div>
+      <div class="time-row">
+        <div class="form-group">
+          <label class="form-label" for="fTime">Time</label>
+          <input type="time" class="form-input" id="fTime">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="fLink">Meeting Link</label>
+          <input type="url" class="form-input" id="fLink" placeholder="https://meet.google.com/…" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fNotes">Notes / Summary</label>
+        <textarea class="form-textarea" id="fNotes" rows="6"
+          placeholder="Jot down agenda, action items, decisions…"></textarea>
+      </div>
+    </div>
+    <div class="sheet-footer">
+      <div class="btn-row" id="noteSheetBtns"></div>
+    </div>
+  </div>
+
+</div><!-- /#app -->
+
+<!-- ====================================================
+     JAVASCRIPT — MVC Architecture
+==================================================== -->
+<script>
+"use strict";
+
+/* ====================================================
+   MODEL LAYER
+   StorageController: All localStorage I/O
+   AppState: Runtime application state
+==================================================== */
+
+/**
+ * StorageController
+ * Manages JSON data persistence in localStorage.
+ * Data shape: { events: { "YYYY-MM-DD": [event, ...] } }
+ */
+const StorageController = (() => {
+  const KEY = 'melo_hana_v1';
+
+  /** Load the full data object, returning a safe default on failure */
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : { events: {} };
+    } catch {
+      return { events: {} };
+    }
+  }
+
+  /** Persist the full data object */
+  function save(data) {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { console.error('[Storage] save failed:', e); }
+  }
+
+  /** Return events array for a given YYYY-MM-DD key */
+  function getForDate(dateKey) {
+    return load().events[dateKey] || [];
+  }
+
+  /** Add a new event to a date; returns the new event with generated id */
+  function addEvent(dateKey, evt) {
+    const data = load();
+    if (!data.events[dateKey]) data.events[dateKey] = [];
+    evt.id = `e${Date.now()}${Math.random().toString(36).slice(2,5)}`;
+    evt.createdAt = new Date().toISOString();
+    data.events[dateKey].push(evt);
+    save(data);
+    return evt;
+  }
+
+  /** Delete an event by id from a date */
+  function deleteEvent(dateKey, id) {
+    const data = load();
+    if (!data.events[dateKey]) return;
+    data.events[dateKey] = data.events[dateKey].filter(e => e.id !== id);
+    if (!data.events[dateKey].length) delete data.events[dateKey];
+    save(data);
+  }
+
+  /** Update fields on an existing event */
+  function updateEvent(dateKey, id, patch) {
+    const data = load();
+    if (!data.events[dateKey]) return;
+    const idx = data.events[dateKey].findIndex(e => e.id === id);
+    if (idx < 0) return;
+    data.events[dateKey][idx] = { ...data.events[dateKey][idx], ...patch };
+    save(data);
+  }
+
+  /** Return all dates (YYYY-MM-DD) that have at least one event */
+  function datesWithEvents() {
+    const data = load();
+    return Object.keys(data.events).filter(k => data.events[k].length > 0);
+  }
+
+  /**
+   * Return all events as a flat array, each decorated with dateKey.
+   * Sorted newest date → oldest; within same date, by time.
+   */
+  function allEventsFlat() {
+    const data = load();
+    const list = [];
+    for (const [dk, evts] of Object.entries(data.events)) {
+      evts.forEach(e => list.push({ ...e, dateKey: dk }));
+    }
+    list.sort((a, b) => {
+      const ka = a.dateKey + (a.time || '00:00');
+      const kb = b.dateKey + (b.time || '00:00');
+      return kb.localeCompare(ka);
+    });
+    return list;
+  }
+
+  return { getForDate, addEvent, deleteEvent, updateEvent, datesWithEvents, allEventsFlat };
+})();
+
+/**
+ * AppState
+ * Single source of truth for the running application state.
+ */
+const AppState = {
+  activeTab: 'calendar',
+  cal: {
+    year:  new Date().getFullYear(),
+    month: new Date().getMonth(),
+    selected: null, // 'YYYY-MM-DD'
+  },
+  agenda: { open: false, dateKey: null },
+  noteSheet: { open: false, mode: 'new', dateKey: null, eventId: null, quick: false },
+  search: ''
+};
+
+/* ====================================================
+   HELPERS
+==================================================== */
+
+/** Escape HTML special characters to prevent XSS */
+const esc = s => String(s||'')
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/** Format 'HH:MM' → '12:00 PM' */
+const fmtTime = t => {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h >= 12 ? 'PM' : 'AM'}`;
+};
+
+const MONTHS = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun',
+                      'Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+/** Build 'YYYY-MM-DD' from year, month (0-based), day */
+const toKey = (y,m,d) =>
+  `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+
+/** Today's date key */
+const todayKey = () => { const d=new Date(); return toKey(d.getFullYear(),d.getMonth(),d.getDate()); };
+
+/** 'YYYY-MM-DD' → { year, month (0-based), day } */
+const fromKey = k => { const [y,m,d]=k.split('-').map(Number); return {year:y,month:m-1,day:d}; };
+
+/** 'YYYY-MM-DD' → 'Monday, January 1' */
+const longDate = k => {
+  const {year,month,day} = fromKey(k);
+  return `${DAYS[new Date(year,month,day).getDay()]}, ${MONTHS[month]} ${day}`;
+};
+
+/** 'YYYY-MM-DD' → 'Jan 1, 2025' */
+const shortDate = k => {
+  const {year,month,day} = fromKey(k);
+  return `${SHORT_MONTHS[month]} ${day}, ${year}`;
+};
+
+/* ====================================================
+   VIEW: Calendar
+==================================================== */
+const CalendarView = {
+  /** Render grid for AppState.cal.{year, month} */
+  render() {
+    const { year, month, selected } = AppState.cal;
+    const today = todayKey();
+    const hasEvtSet = new Set(StorageController.datesWithEvents());
+
+    // Header text
+    document.getElementById('monthName').textContent = MONTHS[month];
+    document.getElementById('yearName').textContent  = year;
+
+    const grid = document.getElementById('calDays');
+    grid.innerHTML = '';
+
+    const firstDow   = new Date(year, month, 1).getDay();   // 0=Sun
+    const daysInMon  = new Date(year, month+1, 0).getDate();
+    const daysInPrev = new Date(year, month, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMon) / 7) * 7;
+
+    for (let i = 0; i < totalCells; i++) {
+      let day, mon=month, yr=year, isCurrent=true;
+
+      if (i < firstDow) {
+        day = daysInPrev - firstDow + 1 + i;
+        mon = month - 1; if (mon < 0) { mon = 11; yr = year - 1; }
+        isCurrent = false;
+      } else if (i >= firstDow + daysInMon) {
+        day = i - firstDow - daysInMon + 1;
+        mon = month + 1; if (mon > 11) { mon = 0; yr = year + 1; }
+        isCurrent = false;
+      } else {
+        day = i - firstDow + 1;
+      }
+
+      const dk = toKey(yr, mon, day);
+      const dow = i % 7;
+
+      const btn = document.createElement('button');
+      btn.className = 'cal-day' +
+        (!isCurrent ? ' other-month' : '') +
+        (dow === 0 ? ' sunday' : '') +
+        (dow === 6 ? ' saturday' : '') +
+        (dk === today    ? ' today'    : '') +
+        (dk === selected ? ' selected' : '') +
+        (hasEvtSet.has(dk) ? ' has-events' : '');
+
+      btn.setAttribute('aria-label',
+        `${longDate(dk)}${hasEvtSet.has(dk) ? ', has events' : ''}`);
+      btn.dataset.date = dk;
+
+      const span = document.createElement('span');
+      span.className = 'day-num';
+      span.textContent = day;
+      btn.appendChild(span);
+
+      btn.addEventListener('click', () => CalendarController.selectDate(dk));
+      grid.appendChild(btn);
+    }
+
+    // Refresh agenda strip for selected (or today)
+    this.renderStrip(selected || today);
+  },
+
+  /** Render the mini agenda strip at bottom of calendar view */
+  renderStrip(dateKey) {
+    const today = todayKey();
+    const label = dateKey === today ? '✿ Today' : longDate(dateKey);
+    document.getElementById('stripTitle').textContent = label;
+
+    const container = document.getElementById('stripEvents');
+    container.innerHTML = '';
+
+    const evts = StorageController.getForDate(dateKey);
+
+    if (evts.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'strip-empty-msg';
+      p.textContent = 'No meetings scheduled.';
+      container.appendChild(p);
+    } else {
+      evts.forEach(evt => {
+        const item = document.createElement('div');
+        item.className = 'strip-event-item';
+        item.innerHTML = `
+          <div class="strip-dot"></div>
+          <div class="strip-event-title">${esc(evt.title || 'Untitled')}</div>
+          ${evt.time ? `<div class="strip-event-time">${fmtTime(evt.time)}</div>` : ''}`;
+        item.addEventListener('click', () => AgendaController.open(dateKey));
+        container.appendChild(item);
+      });
+    }
+
+    // Add meeting button
+    const addBtn = document.createElement('button');
+    addBtn.className = 'add-strip-btn';
+    addBtn.innerHTML = `<svg><use href="#ic-plus"/></svg> Add Meeting`;
+    addBtn.addEventListener('click', () =>
+      NoteSheetController.open({ mode:'new', dateKey }));
+    container.appendChild(addBtn);
+  }
+};
+
+/* ====================================================
+   VIEW: Notes
+==================================================== */
+const NotesView = {
+  /** Render note cards, optionally filtered by search query */
+  render(query = '') {
+    const list = document.getElementById('notesList');
+    list.innerHTML = '';
+
+    let evts = StorageController.allEventsFlat();
+
+    if (query.trim()) {
+      const q = query.toLowerCase();
+      evts = evts.filter(e =>
+        (e.title||'').toLowerCase().includes(q) ||
+        (e.notes||'').toLowerCase().includes(q) ||
+        (e.link ||'').toLowerCase().includes(q));
+    }
+
+    if (evts.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <svg width="76" height="76" viewBox="0 0 76 76" class="float-anim" aria-hidden="true">
+            <ellipse cx="38" cy="48" rx="22" ry="21" fill="#E0F7FA" opacity="0.75"/>
+            <ellipse cx="23" cy="22" rx="8" ry="13" fill="#E0F7FA" opacity="0.75" stroke="#B2EBF2" stroke-width="1.5"/>
+            <ellipse cx="53" cy="22" rx="8" ry="13" fill="#E0F7FA" opacity="0.75" stroke="#B2EBF2" stroke-width="1.5"/>
+            <ellipse cx="23" cy="22" rx="4"  ry="8"  fill="#FFB3C8" opacity="0.55"/>
+            <ellipse cx="53" cy="22" rx="4"  ry="8"  fill="#FFB3C8" opacity="0.55"/>
+            <circle cx="31" cy="48" r="3.5" fill="#2d2d2d" opacity="0.55"/>
+            <circle cx="45" cy="48" r="3.5" fill="#2d2d2d" opacity="0.55"/>
+            <circle cx="32.5" cy="46.5" r="1.2" fill="white" opacity="0.7"/>
+            <circle cx="46.5" cy="46.5" r="1.2" fill="white" opacity="0.7"/>
+          </svg>
+          <div class="empty-state-title">${query ? 'No results ˙◠˙' : 'All quiet here!'}</div>
+          <div class="empty-state-subtitle">${query
+            ? 'Try a different search term.'
+            : 'Tap a date on the Calendar\nor use Quick Add to create meetings.'}</div>
+        </div>`;
+      return;
+    }
+
+    // Group by date with section headers
+    let lastDateKey = null;
+    const today = todayKey();
+
+    evts.forEach(evt => {
+      if (evt.dateKey !== lastDateKey) {
+        lastDateKey = evt.dateKey;
+        const lbl = document.createElement('div');
+        lbl.className = 'date-group-label';
+        lbl.textContent = evt.dateKey === today ? '✿ Today' : shortDate(evt.dateKey);
+        list.appendChild(lbl);
+      }
+
+      const card = document.createElement('div');
+      card.className = 'note-card pop-in';
+
+      const linkHtml = evt.link
+        ? `<a class="note-card-link" href="${esc(evt.link)}" target="_blank" rel="noopener noreferrer">
+             <svg><use href="#ic-ext"/></svg>Join Meeting
+           </a>` : '';
+
+      card.innerHTML = `
+        <div class="note-card-header">
+          <div class="note-card-title">${esc(evt.title || 'Untitled Meeting')}</div>
+          <div class="note-card-date">${fmtTime(evt.time)}</div>
+        </div>
+        ${evt.notes ? `<div class="note-card-preview">${esc(evt.notes)}</div>` : ''}
+        ${linkHtml}`;
+
+      card.addEventListener('click', e => {
+        if (e.target.closest('a')) return; // let link through
+        NoteSheetController.open({ mode:'edit', dateKey: evt.dateKey, eventId: evt.id });
+      });
+      list.appendChild(card);
+    });
+  }
+};
+
+/* ====================================================
+   VIEW: Quick Add
+==================================================== */
+const QuickView = {
+  renderRecent() {
+    const container = document.getElementById('quickRecent');
+    const recents = StorageController.allEventsFlat().slice(0, 4);
+    container.innerHTML = '';
+    if (!recents.length) return;
+
+    const lbl = document.createElement('div');
+    lbl.className = 'quick-recent-label';
+    lbl.textContent = 'Recent Meetings';
+    container.appendChild(lbl);
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+
+    recents.forEach(evt => {
+      const card = document.createElement('div');
+      card.className = 'note-card pop-in';
+      card.innerHTML = `
+        <div class="note-card-header">
+          <div class="note-card-title">${esc(evt.title||'Untitled')}</div>
+          <div class="note-card-date">${shortDate(evt.dateKey)}</div>
+        </div>
+        ${evt.notes ? `<div class="note-card-preview">${esc(evt.notes)}</div>` : ''}`;
+      card.addEventListener('click', () =>
+        NoteSheetController.open({ mode:'edit', dateKey: evt.dateKey, eventId: evt.id }));
+      wrap.appendChild(card);
+    });
+
+    container.appendChild(wrap);
+  }
+};
+
+/* ====================================================
+   CONTROLLER: Tab Navigation
+==================================================== */
+const TabController = {
+  switchTo(tabName) {
+    AppState.activeTab = tabName;
+
+    // Toggle view visibility
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const view = document.getElementById(`view-${tabName}`);
+    if (view) { view.classList.add('active'); view.scrollTop = 0; }
+
+    // Update mobile tabs
+    document.querySelectorAll('.tab-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.tab === tabName));
+
+    // Update desktop sidebar
+    document.querySelectorAll('.sb-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.tab === tabName));
+
+    // Render content
+    this.refresh(tabName);
+  },
+
+  refresh(tabName) {
+    if (tabName === 'calendar') CalendarView.render();
+    else if (tabName === 'notes') NotesView.render(AppState.search);
+    else if (tabName === 'quick') QuickView.renderRecent();
+  },
+
+  refreshAll() {
+    CalendarView.render();
+    NotesView.render(AppState.search);
+    QuickView.renderRecent();
+  }
+};
+
+/* ====================================================
+   CONTROLLER: Calendar
+==================================================== */
+const CalendarController = {
+  prevMonth() {
+    let { year, month } = AppState.cal;
+    month--; if (month < 0) { month = 11; year--; }
+    AppState.cal.year = year; AppState.cal.month = month;
+    CalendarView.render();
+  },
+  nextMonth() {
+    let { year, month } = AppState.cal;
+    month++; if (month > 11) { month = 0; year++; }
+    AppState.cal.year = year; AppState.cal.month = month;
+    CalendarView.render();
+  },
+  selectDate(dateKey) {
+    AppState.cal.selected = dateKey;
+    CalendarView.render(); // re-render to highlight
+
+    // On mobile → open full agenda sheet; on desktop → update strip
+    if (window.innerWidth < 768) {
+      AgendaController.open(dateKey);
+    } else {
+      CalendarView.renderStrip(dateKey);
+    }
+  }
+};
+
+/* ====================================================
+   CONTROLLER: Agenda Sheet
+==================================================== */
+const AgendaController = {
+  open(dateKey) {
+    AppState.agenda = { open: true, dateKey };
+    this._render(dateKey);
+    document.getElementById('overlay').classList.add('active');
+    document.getElementById('agendaSheet').classList.add('active');
+  },
+
+  close() {
+    AppState.agenda.open = false;
+    document.getElementById('overlay').classList.remove('active');
+    document.getElementById('agendaSheet').classList.remove('active');
+  },
+
+  _render(dateKey) {
+    const today = todayKey();
+    document.getElementById('agendaTitle').textContent =
+      dateKey === today ? '✿ Today\'s Meetings' : 'Meetings';
+    document.getElementById('agendaDate').textContent = longDate(dateKey);
+
+    const body    = document.getElementById('agendaBody');
+    const footer  = document.getElementById('agendaFooter');
+    const evts    = StorageController.getForDate(dateKey);
+
+    body.innerHTML = '';
+
+    // Event list
+    if (evts.length === 0) {
+      body.innerHTML = `
+        <div class="empty-state" style="padding:28px 0">
+          <svg width="58" height="58" viewBox="0 0 58 58" class="float-anim" aria-hidden="true">
+            <ellipse cx="29" cy="36" rx="17" ry="16" fill="#FFD1DC" opacity="0.7"/>
+            <path d="M12 33 Q12 20 29 20 Q46 20 46 33" fill="#FF8FAB" opacity="0.7"/>
+            <ellipse cx="18" cy="22" rx="6" ry="7.5" fill="#FF8FAB" opacity="0.7"/>
+            <ellipse cx="40" cy="22" rx="6" ry="7.5" fill="#FF8FAB" opacity="0.7"/>
+            <circle cx="23" cy="36" r="2.8" fill="#2d2d2d" opacity="0.45"/>
+            <circle cx="35" cy="36" r="2.8" fill="#2d2d2d" opacity="0.45"/>
+            <ellipse cx="29" cy="41" rx="2.2" ry="1.5" fill="#FF6B9D" opacity="0.45"/>
+          </svg>
+          <div style="font-size:14px;font-weight:700;color:var(--text-secondary)">Nothing scheduled yet!</div>
+          <div style="font-size:13px;color:var(--text-muted)">Add a meeting below ✿</div>
+        </div>`;
+    } else {
+      evts.forEach(evt => {
+        const item = document.createElement('div');
+        item.className = 'evt-item';
+
+        const linkHtml = evt.link
+          ? `<a class="evt-link" href="${esc(evt.link)}" target="_blank" rel="noopener noreferrer">
+               <svg><use href="#ic-ext"/></svg>Join Meeting
+             </a>` : '';
+
+        item.innerHTML = `
+          <div class="evt-dot"></div>
+          <div class="evt-body">
+            <div class="evt-title">${esc(evt.title||'Untitled')}</div>
+            ${evt.time  ? `<div class="evt-time">${fmtTime(evt.time)}</div>` : ''}
+            ${evt.notes ? `<div class="evt-notes">${esc(evt.notes)}</div>` : ''}
+            ${linkHtml}
+          </div>
+          <button class="evt-del" aria-label="Delete ${esc(evt.title)}">
+            <svg><use href="#ic-trash"/></svg>
+          </button>`;
+
+        // Tap body → edit
+        item.querySelector('.evt-body').addEventListener('click', () => {
+          this.close();
+          NoteSheetController.open({ mode:'edit', dateKey, eventId: evt.id });
+        });
+        // Delete
+        item.querySelector('.evt-del').addEventListener('click', e => {
+          e.stopPropagation();
+          StorageController.deleteEvent(dateKey, evt.id);
+          this._render(dateKey);
+          TabController.refreshAll();
+        });
+
+        body.appendChild(item);
+      });
+    }
+
+    // Inline add form (hidden by default)
+    const form = document.createElement('div');
+    form.className = 'inline-form';
+    form.id = 'agendaInlineForm';
+    form.innerHTML = `
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input type="text" class="form-input" id="ai_title" placeholder="Meeting title" autocomplete="off">
+      </div>
+      <div class="time-row">
+        <div class="form-group">
+          <label class="form-label">Time</label>
+          <input type="time" class="form-input" id="ai_time">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Link</label>
+          <input type="url" class="form-input" id="ai_link" placeholder="https://…" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="ai_notes" rows="3" style="min-height:78px"
+          placeholder="Quick summary…"></textarea>
+      </div>
+      <button class="btn-primary" id="ai_save" style="margin-top:2px">Save Meeting ✿</button>`;
+    body.appendChild(form);
+
+    // Wire save in inline form
+    form.querySelector('#ai_save').addEventListener('click', () => {
+      const title = document.getElementById('ai_title').value.trim();
+      if (!title) {
+        const inp = document.getElementById('ai_title');
+        inp.classList.add('error'); inp.focus();
+        setTimeout(() => inp.classList.remove('error'), 2200);
+        return;
+      }
+      StorageController.addEvent(dateKey, {
+        title,
+        time:  document.getElementById('ai_time').value,
+        link:  document.getElementById('ai_link').value.trim(),
+        notes: document.getElementById('ai_notes').value.trim()
+      });
+      this._render(dateKey);
+      TabController.refreshAll();
+    });
+
+    // Footer: toggle add form
+    footer.innerHTML = '';
+    const toggleBtn = document.createElement('button');
+    toggleBtn.className = 'add-strip-btn';
+    toggleBtn.innerHTML = `<svg><use href="#ic-plus"/></svg> Add Meeting`;
+    toggleBtn.addEventListener('click', () => {
+      const f = document.getElementById('agendaInlineForm');
+      f.classList.toggle('show');
+      if (f.classList.contains('show')) {
+        setTimeout(() => document.getElementById('ai_title')?.focus(), 280);
+        f.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      }
+    });
+    footer.appendChild(toggleBtn);
+  }
+};
+
+/* ====================================================
+   CONTROLLER: Note Sheet (new / edit)
+==================================================== */
+const NoteSheetController = {
+  open({ mode='new', dateKey=null, eventId=null, quick=false }) {
+    if (!dateKey) dateKey = todayKey();
+    AppState.noteSheet = { open:true, mode, dateKey, eventId, quick };
+
+    // Reset form
+    ['fTitle','fLink','fNotes'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fTime').value = '';
+
+    const titleEl = document.getElementById('noteSheetTitle');
+    const dateEl  = document.getElementById('noteSheetDate');
+    const btnsEl  = document.getElementById('noteSheetBtns');
+
+    dateEl.textContent = longDate(dateKey);
+
+    if (mode === 'edit' && eventId) {
+      // Load existing event data into form
+      const evt = StorageController.getForDate(dateKey).find(e => e.id === eventId);
+      if (evt) {
+        document.getElementById('fTitle').value = evt.title || '';
+        document.getElementById('fTime').value  = evt.time  || '';
+        document.getElementById('fLink').value  = evt.link  || '';
+        document.getElementById('fNotes').value = evt.notes || '';
+      }
+      titleEl.textContent = '✏️ Edit Meeting';
+    } else {
+      titleEl.textContent = quick ? '⚡ Meeting Now' : '✿ New Meeting';
+      if (quick) {
+        // Pre-fill current time for instant capture
+        const n = new Date();
+        document.getElementById('fTime').value =
+          `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
+      }
+    }
+
+    // Action buttons
+    btnsEl.innerHTML = '';
+    if (mode === 'edit') {
+      const del = document.createElement('button');
+      del.className = 'btn-danger';
+      del.textContent = 'Delete';
+      del.addEventListener('click', () => {
+        StorageController.deleteEvent(dateKey, eventId);
+        this.close();
+        TabController.refreshAll();
+      });
+      btnsEl.appendChild(del);
+    }
+    const save = document.createElement('button');
+    save.className = 'btn-primary';
+    save.textContent = mode === 'edit' ? 'Save Changes' : 'Save Meeting ✿';
+    save.addEventListener('click', () => this.save());
+    btnsEl.appendChild(save);
+
+    document.getElementById('overlay').classList.add('active');
+    document.getElementById('noteSheet').classList.add('active');
+    setTimeout(() => document.getElementById('fTitle').focus(), 360);
+  },
+
+  save() {
+    const { mode, dateKey, eventId } = AppState.noteSheet;
+    const title = document.getElementById('fTitle').value.trim();
+    if (!title) {
+      const inp = document.getElementById('fTitle');
+      inp.classList.add('error'); inp.focus();
+      setTimeout(() => inp.classList.remove('error'), 2200);
+      return;
+    }
+    const patch = {
+      title,
+      time:  document.getElementById('fTime').value,
+      link:  document.getElementById('fLink').value.trim(),
+      notes: document.getElementById('fNotes').value.trim()
+    };
+    if (mode === 'edit' && eventId) {
+      StorageController.updateEvent(dateKey, eventId, patch);
+    } else {
+      StorageController.addEvent(dateKey, patch);
+    }
+    this.close();
+    TabController.refreshAll();
+  },
+
+  close() {
+    AppState.noteSheet.open = false;
+    document.getElementById('overlay').classList.remove('active');
+    document.getElementById('noteSheet').classList.remove('active');
+    document.activeElement?.blur();
+  }
+};
+
+/* ====================================================
+   CONTROLLER: App Bootstrap & Event Wiring
+==================================================== */
+const App = {
+  init() {
+    this._wireTabs();
+    this._wireSidebar();
+    this._wireCalNav();
+    this._wireSheets();
+    this._wireSearch();
+    this._wireFAB();
+    this._wireKeyboard();
+    // Kick off initial render
+    TabController.switchTo('calendar');
+  },
+
+  /** Bind bottom tab bar (mobile) */
+  _wireTabs() {
+    document.querySelectorAll('.tab-btn').forEach(btn =>
+      btn.addEventListener('click', () => TabController.switchTo(btn.dataset.tab)));
+  },
+
+  /** Bind desktop sidebar nav buttons */
+  _wireSidebar() {
+    document.querySelectorAll('.sb-btn').forEach(btn =>
+      btn.addEventListener('click', () => TabController.switchTo(btn.dataset.tab)));
+  },
+
+  /** Bind calendar prev/next month */
+  _wireCalNav() {
+    document.getElementById('prevMonthBtn').addEventListener('click', () => CalendarController.prevMonth());
+    document.getElementById('nextMonthBtn').addEventListener('click', () => CalendarController.nextMonth());
+  },
+
+  /** Bind all sheet close buttons and overlay tap */
+  _wireSheets() {
+    document.getElementById('closeAgenda').addEventListener('click', () => AgendaController.close());
+    document.getElementById('closeNote').addEventListener('click',   () => NoteSheetController.close());
+    document.getElementById('overlay').addEventListener('click', () => {
+      if (AppState.noteSheet.open) NoteSheetController.close();
+      else if (AppState.agenda.open) AgendaController.close();
+    });
+  },
+
+  /** Bind notes search input */
+  _wireSearch() {
+    document.getElementById('notesSearch').addEventListener('input', e => {
+      AppState.search = e.target.value;
+      NotesView.render(AppState.search);
+    });
+  },
+
+  /** Bind Quick Add FAB */
+  _wireFAB() {
+    document.getElementById('fabQuickAdd').addEventListener('click', () =>
+      NoteSheetController.open({ mode:'new', quick:true }));
+  },
+
+  /**
+   * Handle iOS virtual keyboard appearance.
+   * When the visual viewport shrinks (keyboard shows), push the active
+   * sheet up so the textarea is never obscured.
+   */
+  _wireKeyboard() {
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => {
+        const kbH = window.innerHeight - window.visualViewport.height;
+        document.querySelectorAll('.sheet.active').forEach(sheet => {
+          sheet.style.paddingBottom = kbH > 80
+            ? `${kbH}px`
+            : '';
+        });
+      });
+    }
+
+    // Escape key on desktop
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (AppState.noteSheet.open) NoteSheetController.close();
+      else if (AppState.agenda.open) AgendaController.close();
+    });
+  }
+};
+
+/* ====================================================
+   BOOT
+==================================================== */
+document.addEventListener('DOMContentLoaded', () => App.init());
+</script>
+</body>
+</html>
