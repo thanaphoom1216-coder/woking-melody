@@ -6,1503 +6,1587 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Melo-Hana">
-  <title>Melo-Hana Meeting Hub</title>
+  <meta name="theme-color" content="#FFD1DC">
+  <title>Melo-Hana Meeting Hub V2</title>
+
   <style>
-    /* ================================================
-       MELO-HANA MEETING HUB — CSS
-       Design System: Minimalist Kawaii, Glassmorphism
-    ================================================ */
-
-    :root {
-      /* ── Brand Palette ── */
-      --melody-blush:   #FFD1DC;  /* My Melody base pink */
-      --melody-mid:     #FF8FAB;  /* Mid pink */
-      --melody-vivid:   #FF6B9D;  /* Accent/CTA pink */
-      --usahana-mint:   #E0F7FA;  /* Usahana base cyan */
-      --usahana-sky:    #B2EBF2;  /* Sky blue */
-      --usahana-teal:   #4DD0E1;  /* Usahana accent */
-      --soft-lavender:  #F3E5F5;
-      --soft-yellow:    #FFF9C4;
-      --soft-peach:     #FFE0B2;
-
-      /* ── Neutrals ── */
-      --white:          #FFFFFF;
-      --glass:          rgba(255, 255, 255, 0.72);
-      --glass-border:   rgba(255, 255, 255, 0.55);
-      --glass-deep:     rgba(255, 248, 252, 0.92);
-      --text-primary:   #2D1F2D;
-      --text-secondary: #8B7B8B;
-      --text-muted:     #C4B4C4;
-
-      /* ── Safe Areas ── */
-      --safe-top:    env(safe-area-inset-top,    0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --safe-left:   env(safe-area-inset-left,   0px);
-      --safe-right:  env(safe-area-inset-right,  0px);
-
-      /* ── Layout ── */
-      --tab-height:  76px;
-      --sidebar-w:   260px;
-
-      /* ── Elevation ── */
-      --shadow-sm:   0 2px 12px rgba(255, 107, 157, 0.12);
-      --shadow-md:   0 8px 32px rgba(255, 107, 157, 0.18);
-      --shadow-lg:   0 20px 60px rgba(255, 107, 157, 0.22);
-      --shadow-float:0 12px 40px rgba(255, 107, 157, 0.35);
-
-      /* ── Motion ── */
-      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-      --ease-snap:   cubic-bezier(0.68, -0.6, 0.32, 1.6);
-      --dur-fast:    0.18s;
-      --dur-med:     0.32s;
-      --dur-spring:  0.42s;
-
-      /* ── Radius (squircle feel) ── */
-      --r-xs:  8px;
-      --r-sm:  12px;
-      --r-md:  18px;
-      --r-lg:  24px;
-      --r-xl:  32px;
-      --r-pill:999px;
-    }
-
-    /* ── Reset ── */
-    *, *::before, *::after {
-      box-sizing: border-box; margin: 0; padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      -webkit-font-smoothing: antialiased;
-      font-family: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-                   -apple-system, BlinkMacSystemFont, 'SF Pro Rounded',
-                   system-ui, sans-serif;
-      color: var(--text-primary);
-    }
-
-    /* ================================================
-       BACKGROUND — layered gradient mesh
-    ================================================ */
-    body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: -2;
-      background:
-        radial-gradient(ellipse 80% 60% at 10% 0%,   rgba(255,209,220,0.65) 0%, transparent 60%),
-        radial-gradient(ellipse 60% 50% at 90% 10%,  rgba(224,247,250,0.55) 0%, transparent 55%),
-        radial-gradient(ellipse 50% 40% at 50% 100%, rgba(243,229,245,0.45) 0%, transparent 60%),
-        linear-gradient(160deg, #FFF0F5 0%, #F0FAFF 50%, #FAF0FF 100%);
-    }
-
-    /* Animated floating blobs */
-    body::after {
-      content: '';
-      position: fixed; inset: 0; z-index: -1;
-      background:
-        radial-gradient(circle 180px at 15% 20%, rgba(255,143,171,0.18) 0%, transparent 70%),
-        radial-gradient(circle 140px at 85% 75%, rgba(77,208,225,0.14) 0%, transparent 70%);
-      animation: blob-drift 12s ease-in-out infinite alternate;
-    }
-    @keyframes blob-drift {
-      from { transform: translate(0,0) scale(1); }
-      to   { transform: translate(20px, -15px) scale(1.08); }
-    }
-
-    /* ================================================
-       APP SHELL
-    ================================================ */
-    #app {
-      width: 100%; height: 100%;
-      display: flex; flex-direction: column;
-      position: relative; overflow: hidden;
-    }
-
-    /* ── Main Content ── */
-    #main-content {
-      flex: 1; overflow: hidden; position: relative;
-      padding-top: var(--safe-top);
-    }
-
-    /* ================================================
-       VIEW SYSTEM
-    ================================================ */
-    .view {
-      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-      overflow-y: auto; overflow-x: hidden;
-      -webkit-overflow-scrolling: touch;
-      opacity: 0; pointer-events: none;
-      transform: translateY(10px) scale(0.99);
-      transition:
-        opacity  var(--dur-med) var(--ease-smooth),
-        transform var(--dur-med) var(--ease-smooth);
-      will-change: opacity, transform;
-    }
-    .view.active {
-      opacity: 1; pointer-events: all;
-      transform: translateY(0) scale(1);
-    }
-
-    /* ================================================
-       BOTTOM TAB BAR — Mobile
-    ================================================ */
-    #tab-bar {
-      position: relative; z-index: 100;
-      height: calc(var(--tab-height) + var(--safe-bottom));
-      padding-bottom: var(--safe-bottom);
-      background: var(--glass);
-      backdrop-filter: blur(24px) saturate(200%);
-      -webkit-backdrop-filter: blur(24px) saturate(200%);
-      border-top: 1px solid var(--glass-border);
-      display: flex; align-items: stretch;
-      box-shadow: 0 -6px 24px rgba(255,107,157,0.10);
-    }
-
-    .tab-btn {
-      flex: 1; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 5px;
-      cursor: pointer; border: none; background: transparent;
-      padding: 8px; position: relative;
-      transition: transform var(--dur-fast) var(--ease-spring);
-      -webkit-user-select: none; user-select: none;
-    }
-    .tab-btn:active { transform: scale(0.88); }
-
-    .tab-pip {
-      position: absolute; top: 7px;
-      width: 28px; height: 3px;
-      background: linear-gradient(90deg, var(--melody-vivid), var(--usahana-teal));
-      border-radius: var(--r-pill);
-      opacity: 0; transform: scaleX(0.4);
-      transition:
-        opacity  var(--dur-med) var(--ease-smooth),
-        transform var(--dur-spring) var(--ease-spring);
-    }
-    .tab-btn.active .tab-pip { opacity: 1; transform: scaleX(1); }
-
-    .tab-icon {
-      width: 26px; height: 26px;
-      display: flex; align-items: center; justify-content: center;
-      position: relative;
-    }
-    .tab-icon svg {
-      width: 100%; height: 100%;
-      stroke: var(--text-muted); fill: none; stroke-width: 2;
-      transition: stroke var(--dur-fast) var(--ease-smooth),
-                  transform var(--dur-spring) var(--ease-spring);
-    }
-    .tab-btn.active .tab-icon svg {
-      stroke: var(--melody-vivid);
-      transform: scale(1.12) translateY(-1px);
-    }
-
-    .tab-label {
-      font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
-      color: var(--text-muted);
-      transition: color var(--dur-fast) var(--ease-smooth);
-    }
-    .tab-btn.active .tab-label { color: var(--melody-vivid); }
-
-    /* ================================================
-       VIEW HEADER
-    ================================================ */
-    .view-header {
-      position: sticky; top: 0; z-index: 50;
-      padding: 18px 20px 14px;
-      background: rgba(255,248,252,0.65);
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
-      border-bottom: 1px solid rgba(255,209,220,0.30);
-    }
-    .header-row { display: flex; align-items: center; justify-content: space-between; }
-    .view-title {
-      font-size: 28px; font-weight: 900; letter-spacing: -0.6px;
-      background: linear-gradient(135deg, var(--melody-vivid) 0%, #B06DDE 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      background-clip: text;
-    }
-    .header-character { width: 44px; height: 44px; }
-
-    /* ================================================
-       CALENDAR VIEW
-    ================================================ */
-    .calendar-nav {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 20px 8px;
-    }
-    .cal-nav-btn {
-      width: 38px; height: 38px; border-radius: 50%; border: none;
-      background: var(--glass);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      box-shadow: var(--shadow-sm);
-      transition: all var(--dur-fast) var(--ease-smooth);
-      -webkit-user-select: none; user-select: none;
-    }
-    .cal-nav-btn:active { transform: scale(0.88); background: var(--melody-blush); }
-    .cal-nav-btn svg { width: 16px; height: 16px; stroke: var(--melody-vivid); fill: none; stroke-width: 2.5; }
-
-    .month-year-display { text-align: center; }
-    .month-name { font-size: 22px; font-weight: 800; letter-spacing: -0.4px; color: var(--text-primary); }
-    .year-name  { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 1px; }
-
-    /* ── Grid ── */
-    .calendar-grid { padding: 6px 14px 0; }
-    .cal-day-headers {
-      display: grid; grid-template-columns: repeat(7,1fr);
-      margin-bottom: 6px;
-    }
-    .cal-day-header {
-      text-align: center; font-size: 11px; font-weight: 700;
-      letter-spacing: 0.06em; text-transform: uppercase;
-      color: var(--text-secondary); padding: 4px 0;
-    }
-    .cal-day-header:first-child { color: var(--melody-mid); }
-    .cal-day-header:last-child  { color: var(--usahana-teal); }
-
-    .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 3px; }
-
-    .cal-day {
-      aspect-ratio: 1; min-height: 42px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border-radius: var(--r-md); border: none; background: transparent; cursor: pointer;
-      position: relative;
-      transition: all var(--dur-fast) var(--ease-spring);
-      -webkit-user-select: none; user-select: none;
-    }
-    .cal-day:active { transform: scale(0.84); }
-    .cal-day.empty { pointer-events: none; }
-
-    .cal-day.today {
-      background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
-      box-shadow: 0 4px 18px rgba(255,107,157,0.42);
-    }
-    .cal-day.selected:not(.today) {
-      background: rgba(255,209,220,0.55);
-      box-shadow: var(--shadow-sm);
-    }
-    .cal-day:not(.today):not(.empty):not(.selected):hover,
-    .cal-day:not(.today):not(.empty):not(.selected):focus-visible {
-      background: rgba(255,209,220,0.35);
-    }
-
-    /* Event dot */
-    .cal-day.has-events::after {
-      content: ''; position: absolute; bottom: 5px;
-      width: 5px; height: 5px; border-radius: 50%;
-      background: var(--melody-vivid);
-    }
-    .cal-day.today.has-events::after { background: rgba(255,255,255,0.85); }
-
-    .day-num {
-      font-size: 15px; font-weight: 600; line-height: 1;
-      color: var(--text-primary); pointer-events: none;
-    }
-    .cal-day.other-month .day-num { color: var(--text-muted); }
-    .cal-day.sunday:not(.today)    .day-num { color: var(--melody-mid); }
-    .cal-day.saturday:not(.today)  .day-num { color: var(--usahana-teal); }
-    .cal-day.today                 .day-num { color: #fff; font-weight: 800; }
-
-    /* ── Agenda Strip ── */
-    .cal-agenda-strip {
-      padding: 14px 16px 20px;
-      border-top: 1px solid rgba(255,209,220,0.25);
-      margin-top: 8px;
-    }
-    .strip-title {
-      font-size: 12px; font-weight: 800; letter-spacing: 0.07em;
-      text-transform: uppercase; color: var(--text-secondary); margin-bottom: 10px;
-    }
-    .strip-events { display: flex; flex-direction: column; gap: 7px; }
-
-    .strip-event-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 11px 14px;
-      background: var(--glass);
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--glass-border); border-radius: var(--r-md);
-      cursor: pointer;
-      transition: all var(--dur-fast) var(--ease-smooth);
-    }
-    .strip-event-item:active { transform: scale(0.97); background: rgba(255,209,220,0.5); }
-    .strip-dot {
-      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--melody-vivid), var(--usahana-teal));
-    }
-    .strip-event-title { font-size: 14px; font-weight: 600; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .strip-event-time  { font-size: 11px; color: var(--text-secondary); flex-shrink: 0; font-weight: 500; }
-
-    .strip-empty-msg { font-size: 13px; color: var(--text-muted); padding: 8px 0 4px; }
-
-    .add-strip-btn {
-      width: 100%; padding: 12px;
-      background: rgba(255,209,220,0.25);
-      border: 1.5px dashed rgba(255,107,157,0.35);
-      border-radius: var(--r-md); cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 6px;
-      color: var(--melody-vivid); font-size: 14px; font-weight: 600;
-      transition: all var(--dur-fast) var(--ease-smooth);
-      font-family: inherit;
-      -webkit-user-select: none; user-select: none;
-      margin-top: 4px;
-    }
-    .add-strip-btn:active { background: rgba(255,209,220,0.5); transform: scale(0.98); }
-    .add-strip-btn svg { width: 15px; height: 15px; stroke: var(--melody-vivid); fill: none; stroke-width: 2.5; }
-
-    /* ================================================
-       NOTES VIEW
-    ================================================ */
-    .search-wrap { padding: 10px 16px 14px; }
-    .search-bar {
-      display: flex; align-items: center; gap: 8px;
-      background: var(--glass);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1.5px solid var(--glass-border);
-      border-radius: var(--r-pill);
-      padding: 11px 16px; box-shadow: var(--shadow-sm);
-      transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
-    }
-    .search-bar:focus-within {
-      border-color: rgba(255,107,157,0.5);
-      box-shadow: 0 0 0 3px rgba(255,107,157,0.12), var(--shadow-sm);
-    }
-    .search-bar svg { width: 16px; height: 16px; stroke: var(--text-muted); fill: none; flex-shrink: 0; }
-    .search-input {
-      flex: 1; border: none; background: transparent;
-      font-size: 15px; color: var(--text-primary); outline: none;
-      -webkit-appearance: none; font-family: inherit;
-    }
-    .search-input::placeholder { color: var(--text-muted); }
-
-    /* ── Note Cards ── */
-    .notes-list { padding: 0 16px 24px; display: flex; flex-direction: column; gap: 9px; }
-
-    .date-group-label {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.07em;
-      text-transform: uppercase; color: var(--text-secondary);
-      padding: 6px 4px 2px;
-    }
-
-    .note-card {
-      background: var(--glass);
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--glass-border); border-radius: var(--r-lg);
-      padding: 15px 15px 14px 18px;
-      cursor: pointer; position: relative; overflow: hidden;
-      box-shadow: var(--shadow-sm);
-      transition: all var(--dur-fast) var(--ease-smooth);
-    }
-    .note-card::before {
-      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
-      background: linear-gradient(180deg, var(--melody-vivid), var(--usahana-teal));
-    }
-    .note-card:active { transform: scale(0.975); background: rgba(255,209,220,0.45); }
-
-    .note-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
-    .note-card-title  { font-size: 15px; font-weight: 700; flex: 1; margin-right: 8px; line-height: 1.3; }
-    .note-card-date   { font-size: 11px; color: var(--text-secondary); flex-shrink: 0; font-weight: 500; }
-    .note-card-preview {
-      font-size: 13px; color: var(--text-secondary); line-height: 1.55;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-    }
-    .note-card-link {
-      display: inline-flex; align-items: center; gap: 4px;
-      margin-top: 8px; font-size: 12px; color: var(--melody-vivid);
-      font-weight: 600; text-decoration: none;
-    }
-    .note-card-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5; }
-
-    /* ── Empty State ── */
-    .empty-state {
-      display: flex; flex-direction: column; align-items: center;
-      padding: 48px 28px; gap: 12px; text-align: center;
-    }
-    .empty-state-title    { font-size: 17px; font-weight: 700; color: var(--text-secondary); }
-    .empty-state-subtitle { font-size: 14px; color: var(--text-muted); line-height: 1.55; }
-
-    /* ================================================
-       QUICK ADD VIEW
-    ================================================ */
-    #view-quick {
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start;
-    }
-    .quick-hero {
-      display: flex; flex-direction: column; align-items: center; gap: 22px;
-      padding: 36px 24px 28px; width: 100%;
-    }
-    .quick-characters { display: flex; gap: 20px; align-items: flex-end; }
-    .quick-title {
-      font-size: 27px; font-weight: 900; text-align: center;
-      background: linear-gradient(135deg, var(--melody-vivid) 0%, #B06DDE 55%, var(--usahana-teal) 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-      letter-spacing: -0.5px; line-height: 1.2;
-    }
-    .quick-subtitle { font-size: 14px; color: var(--text-secondary); text-align: center; line-height: 1.55; }
-
-    .fab-xl {
-      width: 76px; height: 76px; border-radius: 50%; border: none; cursor: pointer;
-      background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 10px 36px rgba(255,107,157,0.50);
-      transition: all var(--dur-spring) var(--ease-spring);
-      -webkit-user-select: none; user-select: none;
-    }
-    .fab-xl:active { transform: scale(0.88); box-shadow: 0 4px 16px rgba(255,107,157,0.40); }
-    .fab-xl svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 2.5; }
-
-    .quick-recent { width: 100%; padding: 0 16px 24px; }
-    .quick-recent-label {
-      font-size: 11px; font-weight: 800; letter-spacing: 0.07em;
-      text-transform: uppercase; color: var(--text-secondary);
-      margin-bottom: 10px; padding: 0 4px;
-    }
-
-    /* ================================================
-       BOTTOM SHEETS & OVERLAY
-    ================================================ */
-    .overlay {
-      position: fixed; inset: 0; z-index: 200;
-      background: rgba(30, 10, 30, 0.32);
-      backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-      opacity: 0; pointer-events: none;
-      transition: opacity var(--dur-med) var(--ease-smooth);
-    }
-    .overlay.active { opacity: 1; pointer-events: all; }
-
-    .sheet {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
-      background: var(--glass-deep);
-      backdrop-filter: blur(28px) saturate(200%);
-      -webkit-backdrop-filter: blur(28px) saturate(200%);
-      border-radius: var(--r-xl) var(--r-xl) 0 0;
-      border-top: 1px solid var(--glass-border);
-      box-shadow: 0 -12px 48px rgba(255,107,157,0.18);
-      transform: translateY(100%);
-      transition: transform var(--dur-spring) var(--ease-spring);
-      max-height: 90vh;
-      display: flex; flex-direction: column;
-      padding-bottom: var(--safe-bottom);
-      will-change: transform;
-    }
-    .sheet.active { transform: translateY(0); }
-
-    .sheet-handle {
-      width: 36px; height: 4px; border-radius: var(--r-pill);
-      background: rgba(0,0,0,0.10); margin: 12px auto 0; flex-shrink: 0;
-    }
-    .sheet-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 16px 20px 12px; flex-shrink: 0;
-    }
-    .sheet-title { font-size: 18px; font-weight: 800; color: var(--text-primary); }
-    .sheet-sub   { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 2px; }
-
-    .sheet-x {
-      width: 32px; height: 32px; border-radius: 50%;
-      border: none; background: rgba(0,0,0,0.06); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: background var(--dur-fast);
-      -webkit-user-select: none; user-select: none;
-    }
-    .sheet-x:active { background: rgba(0,0,0,0.12); }
-    .sheet-x svg { width: 14px; height: 14px; stroke: var(--text-secondary); fill: none; stroke-width: 2.5; }
-
-    .sheet-scroll {
-      flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: 0 16px 8px;
-    }
-    .sheet-footer {
-      padding: 12px 16px 4px; flex-shrink: 0;
-      border-top: 1px solid rgba(0,0,0,0.05);
-    }
-
-    /* ── Event list in agenda ── */
-    .evt-item {
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 14px 0; border-bottom: 1px solid rgba(0,0,0,0.045);
-    }
-    .evt-item:last-child { border-bottom: none; }
-    .evt-dot {
-      width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px;
-      background: linear-gradient(135deg, var(--melody-vivid), var(--usahana-teal));
-    }
-    .evt-body { flex: 1; min-width: 0; }
-    .evt-title  { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
-    .evt-time   { font-size: 12px; color: var(--text-secondary); margin-bottom: 3px; font-weight: 500; }
-    .evt-notes  { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: 5px; }
-    .evt-link {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 12px; color: var(--melody-vivid); text-decoration: none;
-      font-weight: 600; margin-top: 6px;
-    }
-    .evt-link svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5; }
-    .evt-del {
-      width: 30px; height: 30px; border-radius: 50%; border: none;
-      background: rgba(255,107,107,0.10); cursor: pointer; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      transition: background var(--dur-fast);
-      -webkit-user-select: none; user-select: none;
-    }
-    .evt-del:active { background: rgba(255,107,107,0.22); }
-    .evt-del svg { width: 13px; height: 13px; stroke: #FF6B6B; fill: none; stroke-width: 2.5; }
-
-    /* ── Inline Add Form ── */
-    .inline-form {
-      background: rgba(255,240,248,0.70); border: 1.5px solid rgba(255,209,220,0.5);
-      border-radius: var(--r-lg); padding: 16px; margin: 10px 0;
-      display: none;
-    }
-    .inline-form.show { display: block; }
-
-    /* ── Form Elements ── */
-    .form-group { margin-bottom: 14px; }
-    .form-label {
-      display: block; font-size: 11px; font-weight: 800;
-      text-transform: uppercase; letter-spacing: 0.08em;
-      color: var(--text-secondary); margin-bottom: 6px;
-    }
-    .form-input, .form-textarea {
-      width: 100%; padding: 12px 14px;
-      background: rgba(255,255,255,0.82);
-      border: 1.5px solid rgba(255,209,220,0.55);
-      border-radius: var(--r-md); font-size: 15px;
-      color: var(--text-primary); outline: none;
-      transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
-      -webkit-appearance: none; font-family: inherit;
-    }
-    .form-input:focus, .form-textarea:focus {
-      border-color: var(--melody-vivid);
-      box-shadow: 0 0 0 3px rgba(255,107,157,0.14);
-    }
-    .form-input.error { border-color: #FF6B6B; box-shadow: 0 0 0 3px rgba(255,107,107,0.14); }
-    .form-textarea { resize: none; line-height: 1.6; min-height: 110px; }
-
-    .time-row { display: flex; gap: 10px; }
-    .time-row .form-group { flex: 1; }
-    .time-row .form-group:last-child { flex: 2; }
-
-    .btn-primary {
-      width: 100%; padding: 15px;
-      background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
-      border: none; border-radius: var(--r-md);
-      color: #fff; font-size: 16px; font-weight: 700;
-      cursor: pointer; box-shadow: 0 5px 22px rgba(255,107,157,0.38);
-      transition: all var(--dur-fast) var(--ease-smooth);
-      font-family: inherit;
-      -webkit-user-select: none; user-select: none;
-    }
-    .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(255,107,157,0.28); }
-
-    .btn-danger {
-      padding: 13px 18px; background: transparent;
-      border: 1.5px solid #FF6B6B; border-radius: var(--r-md);
-      color: #FF6B6B; font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: all var(--dur-fast);
-      font-family: inherit;
-      -webkit-user-select: none; user-select: none;
-    }
-    .btn-danger:active { background: rgba(255,107,107,0.10); transform: scale(0.97); }
-
-    .btn-row { display: flex; gap: 10px; align-items: stretch; }
-    .btn-row .btn-primary { flex: 1; }
-
-    /* ================================================
-       DESKTOP SIDEBAR LAYOUT
-    ================================================ */
-    @media (min-width: 768px) {
-      #app { flex-direction: row; }
-
-      #sidebar {
-        display: flex !important;
-        width: var(--sidebar-w); height: 100%; flex-direction: column;
-        background: var(--glass);
-        backdrop-filter: blur(28px) saturate(200%);
-        -webkit-backdrop-filter: blur(28px) saturate(200%);
-        border-right: 1px solid var(--glass-border);
-        flex-shrink: 0; z-index: 10;
-        box-shadow: 4px 0 24px rgba(255,107,157,0.08);
-      }
-
-      .sb-logo {
-        padding: 32px 22px 20px;
-        border-bottom: 1px solid var(--glass-border);
-        display: flex; align-items: center; gap: 12px;
-      }
-      .sb-app-name {
-        font-size: 18px; font-weight: 900; letter-spacing: -0.4px;
-        background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-        background-clip: text; line-height: 1.1;
-      }
-      .sb-tagline { font-size: 10px; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
-
-      .sb-nav { flex: 1; padding: 16px 10px; display: flex; flex-direction: column; gap: 3px; }
-
-      .sb-btn {
-        display: flex; align-items: center; gap: 12px;
-        padding: 12px 13px; border-radius: var(--r-md); border: none;
-        background: transparent; cursor: pointer; width: 100%; text-align: left;
-        transition: all var(--dur-fast) var(--ease-smooth);
-        -webkit-user-select: none; user-select: none;
-      }
-      .sb-btn:hover { background: rgba(255,209,220,0.30); }
-      .sb-btn.active {
-        background: linear-gradient(135deg, rgba(255,107,157,0.10), rgba(176,109,222,0.07));
-        box-shadow: inset 0 0 0 1px rgba(255,107,157,0.18);
-      }
-      .sb-icon {
-        width: 36px; height: 36px; border-radius: var(--r-sm);
-        display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        background: rgba(255,255,255,0.6);
-        transition: background var(--dur-fast);
-      }
-      .sb-btn.active .sb-icon {
-        background: linear-gradient(135deg, var(--melody-vivid), #B06DDE);
-      }
-      .sb-icon svg { width: 18px; height: 18px; stroke: var(--text-muted); fill: none; stroke-width: 2; transition: stroke var(--dur-fast); }
-      .sb-btn.active .sb-icon svg { stroke: #fff; }
-      .sb-label { font-size: 14px; font-weight: 600; color: var(--text-secondary); transition: color var(--dur-fast); }
-      .sb-btn.active .sb-label { color: var(--melody-vivid); }
-
-      .sb-footer { padding: 16px 20px; border-top: 1px solid var(--glass-border); }
-      .sb-footer-inner { display: flex; align-items: center; gap: 10px; }
-      .sb-footer-text { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
-      .sb-footer-text strong { color: var(--text-secondary); }
-
-      #main-content { flex: 1; overflow: hidden; padding-top: 0; }
-      #tab-bar { display: none !important; }
-
-      /* Desktop sheet positioning */
-      .sheet {
-        max-width: 480px;
-        left: calc(var(--sidebar-w) + ((100% - var(--sidebar-w) - 480px) / 2));
-        right: auto; width: 480px;
-        border-radius: var(--r-xl);
-        bottom: 24px;
-        transform: translateY(calc(100% + 24px));
-      }
-      .sheet.active { transform: translateY(0); }
-    }
-
-    /* Hide sidebar on mobile */
-    #sidebar { display: none; }
-
-    /* ================================================
-       ANIMATIONS
-    ================================================ */
-    @keyframes float-y {
-      0%, 100% { transform: translateY(0); }
-      50%       { transform: translateY(-9px); }
-    }
-    @keyframes pop-in {
-      0%   { transform: scale(0.78) translateY(6px); opacity: 0; }
-      65%  { transform: scale(1.04) translateY(-1px); opacity: 1; }
-      100% { transform: scale(1) translateY(0); opacity: 1; }
-    }
-    @keyframes shimmer {
-      0%   { background-position: -200% center; }
-      100% { background-position:  200% center; }
-    }
-
-    .float-anim { animation: float-y 3.2s ease-in-out infinite; }
-    .pop-in     { animation: pop-in 0.38s var(--ease-spring) both; }
-
-    /* ── Staggered card entrance ── */
-    .note-card:nth-child(1) { animation-delay: 0.00s; }
-    .note-card:nth-child(2) { animation-delay: 0.04s; }
-    .note-card:nth-child(3) { animation-delay: 0.08s; }
-    .note-card:nth-child(4) { animation-delay: 0.12s; }
-    .note-card:nth-child(5) { animation-delay: 0.16s; }
-
-    /* ================================================
-       SCROLLBARS
-    ================================================ */
-    ::-webkit-scrollbar { width: 3px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(255,107,157,0.18); border-radius: 2px; }
-
-    /* ================================================
-       KEYBOARD FIX
-    ================================================ */
-    @supports (height: 100dvh) {
-      html, body { height: 100dvh; }
-    }
+/* ═══════════════════════════════════════════════════════════════════════════
+   MELO-HANA MEETING HUB V2 — "Dreamy Kawaii Maximalism"
+   Design System: My Melody Dreamy Unicorn × Pastel Cloud × Glassmorphism
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. DESIGN TOKENS ─────────────────────────────────────────────────── */
+:root {
+  /* Brand */
+  --melody-pink:      #FFD1DC;
+  --melody-vivid:     #FF6B9D;
+  --melody-deep:      #E8547A;
+  --melody-hood:      #FFB6C1;
+  --lavender:         #E0BBE4;
+  --lavender-mid:     #C89FD4;
+  --lavender-vivid:   #A970C8;
+  --sky:              #B3E5FC;
+  --sky-mid:          #81D4FA;
+  --sky-vivid:        #4FC3F7;
+  --usahana-orange:   #FFCC80;
+  --usahana-blue-ear: #B3E5FC;
+  --usahana-body:     #87CEEB;
+  --star-gold:        #FFE066;
+  --star-lilac:       #D4AAFF;
+  --mint:             #C8F7E4;
+
+  /* Surface */
+  --surface-base:   rgba(255,255,255,0.78);
+  --surface-glass:  rgba(255,248,255,0.68);
+  --surface-card:   rgba(255,255,255,0.82);
+  --surface-notepad:#FFF9FA;
+  --border-candy:   rgba(255,182,193,0.55);
+  --border-lavender:rgba(200,159,212,0.40);
+  --border-sky:     rgba(179,229,252,0.45);
+
+  /* Text */
+  --text-900: #1A0A1A;
+  --text-600: #7A5C7A;
+  --text-400: #BBA4BB;
+  --text-200: #E8D8E8;
+
+  /* Safe areas */
+  --safe-t: env(safe-area-inset-top,    0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left,   0px);
+  --safe-r: env(safe-area-inset-right,  0px);
+
+  /* Layout */
+  --tab-h:      72px;
+  --sidebar-w:  264px;
+  --header-h:   64px;
+
+  /* Radius (squircle family) */
+  --r-xs:   8px;
+  --r-sm:   14px;
+  --r-md:   20px;
+  --r-lg:   28px;
+  --r-xl:   36px;
+  --r-pill: 999px;
+
+  /* Shadow palette */
+  --sh-pink:    0 4px 24px rgba(255,107,157,0.18);
+  --sh-lav:     0 4px 24px rgba(169,112,200,0.15);
+  --sh-float:   0 16px 48px rgba(255,107,157,0.24);
+  --sh-notepad: 0 0 0 4px rgba(255,209,220,0.35), 0 24px 64px rgba(255,107,157,0.14);
+
+  /* Motion */
+  --ease-spring:  cubic-bezier(0.34,1.56,0.64,1);
+  --ease-smooth:  cubic-bezier(0.25,0.46,0.45,0.94);
+  --ease-bounce:  cubic-bezier(0.68,-0.55,0.27,1.55);
+  --dur-fast:     0.16s;
+  --dur-med:      0.30s;
+  --dur-spring:   0.44s;
+  --dur-slow:     0.55s;
+}
+
+/* ── 2. RESET ─────────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;
+  -webkit-tap-highlight-color:transparent;}
+html,body{
+  width:100%;height:100%;overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  font-family:'Hiragino Maru Gothic ProN','Hiragino Sans',
+    -apple-system,BlinkMacSystemFont,'SF Pro Rounded',system-ui,sans-serif;
+  color:var(--text-900);
+}
+@supports(height:100dvh){html,body{height:100dvh;}}
+button{font-family:inherit;cursor:pointer;border:none;background:none;
+  -webkit-user-select:none;user-select:none;}
+input,textarea{font-family:inherit;-webkit-appearance:none;appearance:none;}
+a{text-decoration:none;color:inherit;}
+
+/* ── 3. PASTEL CLOUD BACKGROUND ──────────────────────────────────────── */
+body{
+  background:
+    radial-gradient(ellipse 420px 260px at  8% 12%, rgba(255,209,220,0.70) 0%,transparent 65%),
+    radial-gradient(ellipse 340px 220px at 92%  8%, rgba(224,187,228,0.60) 0%,transparent 60%),
+    radial-gradient(ellipse 300px 200px at 78% 88%, rgba(179,229,252,0.55) 0%,transparent 62%),
+    radial-gradient(ellipse 260px 180px at  5% 78%, rgba(255,209,220,0.45) 0%,transparent 60%),
+    radial-gradient(ellipse 200px 140px at 48% 42%, rgba(255,241,255,0.40) 0%,transparent 65%),
+    radial-gradient(ellipse 180px 130px at 60% 65%, rgba(200,247,228,0.30) 0%,transparent 60%),
+    linear-gradient(148deg, #FFF0F8 0%, #F8EEFF 28%, #EEF6FF 56%, #FFF4F0 82%, #FFF8F0 100%);
+}
+
+/* ── 4. PARTICLE LAYER ────────────────────────────────────────────────── */
+#particles{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.particle{
+  position:absolute;animation:particle-float linear infinite;
+  will-change:transform,opacity;
+}
+@keyframes particle-float{
+  0%  {transform:translateY(100vh) rotate(0deg)  scale(0.5);opacity:0;}
+  10% {opacity:1;}
+  90% {opacity:0.8;}
+  100%{transform:translateY(-120px) rotate(360deg) scale(1.2);opacity:0;}
+}
+@keyframes particle-drift{
+  0%,100%{transform:translateX(0);}
+  50%    {transform:translateX(18px);}
+}
+@keyframes twinkle{
+  0%,100%{opacity:0.3;transform:scale(0.8);}
+  50%    {opacity:1;  transform:scale(1.2);}
+}
+
+/* ── 5. APP SHELL ─────────────────────────────────────────────────────── */
+#app{
+  position:relative;z-index:1;
+  width:100%;height:100%;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+#main-content{flex:1;overflow:hidden;position:relative;padding-top:var(--safe-t);}
+
+/* ── 6. VIEW SYSTEM ───────────────────────────────────────────────────── */
+.view{
+  position:absolute;inset:0;
+  overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  opacity:0;pointer-events:none;
+  transform:translateY(14px) scale(0.985);
+  transition:
+    opacity  var(--dur-med) var(--ease-smooth),
+    transform var(--dur-med) var(--ease-smooth);
+  will-change:opacity,transform;
+}
+.view.active{opacity:1;pointer-events:all;transform:translateY(0) scale(1);}
+
+/* ── 7. VIEW HEADER ───────────────────────────────────────────────────── */
+.view-header{
+  position:sticky;top:0;z-index:50;
+  padding:16px 20px 14px;
+  background:rgba(255,248,252,0.72);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:2px solid var(--border-candy);
+}
+.header-row{display:flex;align-items:center;justify-content:space-between;}
+.view-title{
+  font-size:30px;font-weight:900;letter-spacing:-0.8px;
+  background:linear-gradient(135deg, var(--melody-vivid) 0%, var(--lavender-vivid) 55%, var(--sky-vivid) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+
+/* ── 8. DECORATIVE SQUIRCLE CONTAINERS ──────────────────────────────── */
+.squircle{
+  border-radius:var(--r-lg);
+  border:3px solid var(--border-candy);
+  background:var(--surface-card);
+  box-shadow:var(--sh-pink),inset 0 0 0 1.5px rgba(255,255,255,0.7);
+}
+.squircle-lav{border-color:var(--border-lavender);box-shadow:var(--sh-lav),inset 0 0 0 1.5px rgba(255,255,255,0.7);}
+.squircle-sky{border-color:var(--border-sky);box-shadow:0 4px 24px rgba(79,195,247,0.14),inset 0 0 0 1.5px rgba(255,255,255,0.7);}
+
+/* ── 9. BOTTOM TAB BAR ────────────────────────────────────────────────── */
+#tab-bar{
+  position:relative;z-index:100;
+  height:calc(var(--tab-h) + var(--safe-b));
+  padding:0 12px var(--safe-b);
+  background:rgba(255,240,248,0.78);
+  backdrop-filter:blur(28px) saturate(200%);
+  -webkit-backdrop-filter:blur(28px) saturate(200%);
+  border-top:2.5px solid rgba(255,182,193,0.45);
+  display:flex;align-items:center;gap:4px;
+  box-shadow:0 -8px 32px rgba(255,107,157,0.12);
+}
+
+.tab-btn{
+  flex:1;height:56px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;
+  border-radius:var(--r-md);position:relative;
+  transition:all var(--dur-fast) var(--ease-spring);
+}
+.tab-btn:active{transform:scale(0.86);}
+.tab-btn.active{
+  background:linear-gradient(145deg,rgba(255,209,220,0.55),rgba(224,187,228,0.35));
+  box-shadow:var(--sh-pink),inset 0 0 0 1.5px rgba(255,255,255,0.6);
+}
+.tab-icon{
+  width:24px;height:24px;display:flex;align-items:center;justify-content:center;
+}
+.tab-icon svg{width:100%;height:100%;transition:all var(--dur-fast);}
+.tab-btn:not(.active) .tab-icon svg{stroke:var(--text-400);}
+.tab-btn.active       .tab-icon svg{stroke:var(--melody-vivid);transform:scale(1.12);}
+.tab-label{
+  font-size:10px;font-weight:700;letter-spacing:0.05em;
+  color:var(--text-400);transition:color var(--dur-fast);
+}
+.tab-btn.active .tab-label{color:var(--melody-vivid);}
+
+/* Active pip on tab */
+.tab-btn.active::before{
+  content:'';position:absolute;top:5px;
+  width:20px;height:3px;border-radius:var(--r-pill);
+  background:linear-gradient(90deg,var(--melody-vivid),var(--lavender-vivid));
+}
+
+/* ── 10. CALENDAR VIEW ────────────────────────────────────────────────── */
+.cal-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px 10px;
+}
+.cal-nav-btn{
+  width:40px;height:40px;border-radius:50%;
+  background:var(--surface-card);
+  border:2.5px solid var(--border-candy);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-pink);
+  transition:all var(--dur-fast) var(--ease-spring);
+}
+.cal-nav-btn:active{transform:scale(0.84);background:var(--melody-pink);}
+.cal-nav-btn svg{width:16px;height:16px;stroke:var(--melody-vivid);fill:none;stroke-width:2.5;stroke-linecap:round;}
+
+.month-label{text-align:center;}
+.month-name{font-size:24px;font-weight:900;letter-spacing:-0.5px;color:var(--text-900);}
+.year-name {font-size:12px;font-weight:600;color:var(--text-400);margin-top:1px;}
+
+.cal-grid-wrap{padding:6px 14px 0;}
+.cal-dow-row{
+  display:grid;grid-template-columns:repeat(7,1fr);
+  margin-bottom:5px;
+}
+.cal-dow{
+  text-align:center;font-size:11px;font-weight:800;
+  letter-spacing:0.07em;text-transform:uppercase;
+  color:var(--text-400);padding:4px 0;
+}
+.cal-dow:first-child{color:var(--melody-vivid);}
+.cal-dow:last-child {color:var(--sky-vivid);}
+
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;}
+
+.cal-cell{
+  aspect-ratio:1;min-height:44px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  border-radius:var(--r-md);border:2px solid transparent;
+  position:relative;
+  transition:all var(--dur-fast) var(--ease-spring);
+}
+.cal-cell:not(.empty){cursor:pointer;}
+.cal-cell:not(.empty):active{transform:scale(0.82);}
+.cal-cell.empty{pointer-events:none;}
+
+.cal-cell.today{
+  background:linear-gradient(135deg, var(--melody-vivid), var(--lavender-vivid));
+  border-color:rgba(255,255,255,0.4);
+  box-shadow:0 4px 18px rgba(255,107,157,0.45);
+}
+.cal-cell.selected:not(.today){
+  background:rgba(255,209,220,0.50);
+  border-color:var(--border-candy);
+  box-shadow:var(--sh-pink);
+}
+.cal-cell.has-dot::after{
+  content:'';position:absolute;bottom:5px;
+  width:5px;height:5px;border-radius:50%;
+  background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+}
+.cal-cell.today.has-dot::after{background:rgba(255,255,255,0.8);}
+
+.day-num{
+  font-size:15px;font-weight:700;line-height:1;pointer-events:none;
+  color:var(--text-900);
+}
+.cal-cell.other-month .day-num{color:var(--text-200);}
+.cal-cell.sun:not(.today) .day-num{color:var(--melody-vivid);}
+.cal-cell.sat:not(.today) .day-num{color:var(--sky-vivid);}
+.cal-cell.today          .day-num{color:#fff;font-weight:900;}
+
+/* ── Agenda Strip ── */
+.agenda-strip{
+  margin:14px 14px 0;
+  border-radius:var(--r-lg);
+  border:3px solid var(--border-candy);
+  background:var(--surface-card);
+  box-shadow:var(--sh-pink),inset 0 0 0 1.5px rgba(255,255,255,0.7);
+  overflow:hidden;
+  margin-bottom:24px;
+}
+.strip-head{
+  padding:13px 16px 11px;
+  border-bottom:2px solid rgba(255,209,220,0.3);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.strip-title{font-size:13px;font-weight:900;color:var(--text-600);letter-spacing:0.04em;text-transform:uppercase;}
+.strip-add-btn{
+  display:flex;align-items:center;gap:5px;
+  padding:6px 12px;border-radius:var(--r-pill);
+  background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+  color:#fff;font-size:12px;font-weight:700;
+  box-shadow:0 3px 12px rgba(255,107,157,0.35);
+  transition:all var(--dur-fast) var(--ease-spring);
+}
+.strip-add-btn:active{transform:scale(0.9);}
+.strip-add-btn svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;}
+.strip-body{padding:12px 16px 16px;}
+.strip-empty{
+  font-size:13px;color:var(--text-400);padding:4px 0 8px;
+  display:flex;align-items:center;gap:8px;
+}
+.strip-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:var(--r-md);
+  border:2px solid rgba(255,209,220,0.4);background:rgba(255,248,252,0.7);
+  margin-bottom:7px;cursor:pointer;
+  transition:all var(--dur-fast) var(--ease-smooth);
+}
+.strip-item:last-child{margin-bottom:0;}
+.strip-item:active{transform:scale(0.97);background:rgba(255,209,220,0.5);}
+.strip-dot{
+  width:9px;height:9px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+}
+.strip-item-title{font-size:14px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.strip-item-time {font-size:11px;color:var(--text-400);font-weight:600;flex-shrink:0;}
+
+/* ── 11. VAULT (NOTES) VIEW ───────────────────────────────────────────── */
+.search-wrap{padding:10px 16px 14px;}
+.search-box{
+  display:flex;align-items:center;gap:9px;
+  padding:12px 16px;
+  background:var(--surface-card);
+  border:2.5px solid var(--border-candy);
+  border-radius:var(--r-pill);
+  box-shadow:var(--sh-pink),inset 0 0 0 1.5px rgba(255,255,255,0.7);
+  transition:border-color var(--dur-fast),box-shadow var(--dur-fast);
+}
+.search-box:focus-within{
+  border-color:var(--melody-vivid);
+  box-shadow:0 0 0 4px rgba(255,107,157,0.14),var(--sh-pink);
+}
+.search-box svg{width:16px;height:16px;stroke:var(--text-400);fill:none;stroke-width:2;flex-shrink:0;}
+.search-input{
+  flex:1;border:none;background:transparent;
+  font-size:15px;color:var(--text-900);outline:none;
+}
+.search-input::placeholder{color:var(--text-400);}
+
+.vault-list{padding:0 16px 24px;display:flex;flex-direction:column;gap:10px;}
+.date-group-lbl{
+  font-size:11px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--text-400);padding:6px 4px 2px;
+}
+.vault-card{
+  padding:16px 16px 14px 20px;
+  background:var(--surface-card);
+  border:3px solid var(--border-candy);
+  border-radius:var(--r-lg);
+  cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:var(--sh-pink),inset 0 0 0 1.5px rgba(255,255,255,0.7);
+  transition:all var(--dur-fast) var(--ease-smooth);
+}
+.vault-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--melody-vivid),var(--lavender-vivid),var(--sky-vivid));
+}
+.vault-card:active{transform:scale(0.975);border-color:var(--melody-vivid);}
+.vault-card-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;}
+.vault-card-title{font-size:16px;font-weight:800;flex:1;margin-right:10px;line-height:1.2;}
+.vault-card-time {font-size:11px;color:var(--text-400);font-weight:600;flex-shrink:0;margin-top:2px;}
+.vault-card-preview{
+  font-size:13px;color:var(--text-600);line-height:1.6;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.vault-card-meta{
+  display:flex;align-items:center;gap:8px;margin-top:8px;
+}
+.vault-tag{
+  display:inline-flex;align-items:center;gap:3px;
+  padding:3px 10px;border-radius:var(--r-pill);font-size:11px;font-weight:700;
+  background:rgba(255,209,220,0.45);color:var(--melody-vivid);
+  border:1.5px solid rgba(255,209,220,0.6);
+}
+.vault-link-tag{
+  background:rgba(179,229,252,0.45);color:var(--sky-vivid);
+  border-color:rgba(179,229,252,0.6);
+}
+
+/* ── 12. QUICK ADD VIEW ───────────────────────────────────────────────── */
+#view-quick{
+  display:flex;flex-direction:column;align-items:center;
+}
+.quick-hero{
+  width:100%;padding:28px 24px 24px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.quick-chars{display:flex;align-items:flex-end;gap:14px;position:relative;}
+.quick-title{
+  font-size:26px;font-weight:900;text-align:center;letter-spacing:-0.5px;line-height:1.25;
+  background:linear-gradient(135deg,var(--melody-vivid) 0%,var(--lavender-vivid) 45%,var(--sky-vivid) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.quick-sub{font-size:14px;color:var(--text-600);text-align:center;line-height:1.6;}
+.fab-hero{
+  width:80px;height:80px;border-radius:50%;
+  background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 40px rgba(255,107,157,0.50),0 0 0 4px rgba(255,209,220,0.5);
+  transition:all var(--dur-spring) var(--ease-spring);
+}
+.fab-hero:active{transform:scale(0.86);}
+.fab-hero svg{width:32px;height:32px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;}
+.quick-recent{width:100%;padding:0 16px 28px;}
+.quick-recent-lbl{
+  font-size:11px;font-weight:900;letter-spacing:0.08em;text-transform:uppercase;
+  color:var(--text-400);margin-bottom:10px;padding:0 4px;
+}
+.quick-cards{display:flex;flex-direction:column;gap:9px;}
+
+/* ── 13. OVERLAY ─────────────────────────────────────────────────────── */
+#overlay{
+  position:fixed;inset:0;z-index:200;
+  background:rgba(30,5,30,0.35);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;
+  transition:opacity var(--dur-med) var(--ease-smooth);
+}
+#overlay.on{opacity:1;pointer-events:all;}
+
+/* ── 14. BOTTOM SHEETS ────────────────────────────────────────────────── */
+.sheet{
+  position:fixed;bottom:0;left:0;right:0;z-index:300;
+  background:rgba(255,245,252,0.94);
+  backdrop-filter:blur(32px) saturate(200%);
+  -webkit-backdrop-filter:blur(32px) saturate(200%);
+  border-radius:var(--r-xl) var(--r-xl) 0 0;
+  border-top:3px solid rgba(255,182,193,0.50);
+  box-shadow:0 -16px 56px rgba(255,107,157,0.20);
+  transform:translateY(100%);
+  transition:transform var(--dur-spring) var(--ease-spring);
+  max-height:92vh;display:flex;flex-direction:column;
+  padding-bottom:var(--safe-b);
+  will-change:transform;
+}
+.sheet.on{transform:translateY(0);}
+
+.sheet-handle{
+  width:38px;height:4px;border-radius:var(--r-pill);
+  background:rgba(0,0,0,0.10);margin:12px auto 0;flex-shrink:0;
+}
+.sheet-hdr{
+  display:flex;align-items:flex-start;justify-content:space-between;
+  padding:16px 20px 12px;flex-shrink:0;
+}
+.sheet-title{font-size:20px;font-weight:900;color:var(--text-900);}
+.sheet-sub  {font-size:12px;font-weight:500;color:var(--text-400);margin-top:2px;}
+.sheet-x{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  background:rgba(0,0,0,0.06);
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--dur-fast);
+}
+.sheet-x:active{background:rgba(0,0,0,0.14);}
+.sheet-x svg{width:14px;height:14px;stroke:var(--text-600);fill:none;stroke-width:2.5;stroke-linecap:round;}
+
+.sheet-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 16px 12px;}
+.sheet-foot{padding:12px 16px 4px;border-top:2px solid rgba(255,209,220,0.25);flex-shrink:0;}
+
+/* Agenda events */
+.agenda-evt{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:14px 0;border-bottom:1.5px solid rgba(255,209,220,0.25);
+}
+.agenda-evt:last-of-type{border-bottom:none;}
+.agenda-evt-dot{
+  width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:5px;
+  background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+}
+.agenda-evt-body{flex:1;min-width:0;cursor:pointer;}
+.agenda-evt-title{font-size:15px;font-weight:800;color:var(--text-900);margin-bottom:2px;}
+.agenda-evt-time {font-size:12px;font-weight:600;color:var(--text-400);margin-bottom:4px;}
+.agenda-evt-prev {font-size:13px;color:var(--text-600);line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.agenda-evt-link{
+  display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  font-size:12px;font-weight:700;color:var(--sky-vivid);
+}
+.agenda-evt-link svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;}
+.agenda-del{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,107,107,0.09);
+  display:flex;align-items:center;justify-content:center;
+  transition:background var(--dur-fast);
+}
+.agenda-del:active{background:rgba(255,107,107,0.22);}
+.agenda-del svg{width:13px;height:13px;stroke:#FF6B6B;fill:none;stroke-width:2.5;stroke-linecap:round;}
+
+/* ── 15. FORM ELEMENTS ────────────────────────────────────────────────── */
+.form-grp{margin-bottom:16px;}
+.form-lbl{
+  display:block;font-size:11px;font-weight:900;letter-spacing:0.09em;
+  text-transform:uppercase;color:var(--text-600);margin-bottom:7px;
+}
+.form-inp,.form-ta{
+  width:100%;padding:13px 15px;
+  background:rgba(255,255,255,0.88);
+  border:2.5px solid rgba(255,209,220,0.55);
+  border-radius:var(--r-md);font-size:15px;color:var(--text-900);
+  outline:none;
+  transition:border-color var(--dur-fast),box-shadow var(--dur-fast);
+}
+.form-inp:focus,.form-ta:focus{
+  border-color:var(--melody-vivid);
+  box-shadow:0 0 0 4px rgba(255,107,157,0.14);
+}
+.form-inp.err{border-color:#FF6B6B;box-shadow:0 0 0 4px rgba(255,107,107,0.14);}
+.form-ta{resize:none;line-height:1.6;min-height:110px;}
+.time-row{display:flex;gap:10px;}
+.time-row .form-grp{flex:1;}
+.time-row .form-grp:last-child{flex:2;}
+
+.btn-primary{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+  border-radius:var(--r-md);color:#fff;font-size:16px;font-weight:800;
+  box-shadow:0 6px 24px rgba(255,107,157,0.40);
+  transition:all var(--dur-fast) var(--ease-smooth);
+}
+.btn-primary:active{transform:scale(0.97);box-shadow:0 2px 10px rgba(255,107,157,0.28);}
+.btn-danger{
+  padding:14px 18px;
+  background:transparent;border:2.5px solid #FFAAAA;
+  border-radius:var(--r-md);color:#FF6B6B;font-size:14px;font-weight:700;
+  transition:all var(--dur-fast);
+}
+.btn-danger:active{background:rgba(255,107,107,0.08);transform:scale(0.97);}
+.btn-row{display:flex;gap:10px;align-items:stretch;}
+.btn-row .btn-primary{flex:1;}
+
+/* ── 16. FULL-SCREEN NOTEPAD ─────────────────────────────────────────── */
+#notepad{
+  position:fixed;inset:0;z-index:400;
+  display:flex;flex-direction:column;
+  background:var(--surface-notepad);
+  transform:translateY(100%);
+  transition:transform var(--dur-spring) var(--ease-spring);
+  will-change:transform;
+  /* Layered inner background for the notepad */
+  background-image:
+    radial-gradient(ellipse 300px 200px at 0% 0%,   rgba(255,209,220,0.30) 0%,transparent 60%),
+    radial-gradient(ellipse 250px 180px at 100% 100%,rgba(224,187,228,0.25) 0%,transparent 60%);
+}
+#notepad.on{transform:translateY(0);}
+
+.notepad-topbar{
+  flex-shrink:0;
+  padding-top:var(--safe-t);
+  background:rgba(255,245,250,0.85);
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border-bottom:2.5px solid rgba(255,209,220,0.40);
+  display:flex;align-items:center;gap:12px;
+  padding-left:calc(12px + var(--safe-l));
+  padding-right:calc(12px + var(--safe-r));
+  padding-bottom:12px;
+  box-shadow:0 4px 20px rgba(255,107,157,0.10);
+}
+.np-back-btn{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  background:rgba(255,209,220,0.50);
+  border:2px solid rgba(255,182,193,0.55);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--sh-pink);
+  transition:all var(--dur-fast) var(--ease-spring);
+}
+.np-back-btn:active{transform:scale(0.88);background:var(--melody-pink);}
+.np-back-btn svg{width:16px;height:16px;stroke:var(--melody-vivid);fill:none;stroke-width:2.5;stroke-linecap:round;}
+.np-meta{flex:1;min-width:0;}
+.np-meeting-title{
+  font-size:17px;font-weight:900;color:var(--text-900);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2;
+}
+.np-date-line{font-size:12px;font-weight:500;color:var(--text-400);margin-top:1px;}
+.np-save-badge{
+  display:flex;align-items:center;gap:5px;flex-shrink:0;
+  padding:5px 12px;border-radius:var(--r-pill);font-size:11px;font-weight:700;
+  background:rgba(200,247,228,0.60);color:#2C9B6E;
+  border:2px solid rgba(100,200,150,0.30);
+  transition:all var(--dur-fast);
+}
+.np-save-badge.saving{background:rgba(255,209,220,0.60);color:var(--melody-vivid);border-color:rgba(255,182,193,0.40);}
+.np-save-badge svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.5;}
+
+/* The textarea itself */
+.np-scroll{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding:20px;
+  transition:height var(--dur-fast) var(--ease-smooth);
+}
+#notepadTextarea{
+  width:100%;min-height:100%;
+  border:none;background:transparent;
+  font-size:17px;line-height:1.8;
+  color:var(--text-900);resize:none;outline:none;
+  caret-color:var(--melody-vivid);
+  letter-spacing:0.01em;
+}
+#notepadTextarea::placeholder{color:var(--text-200);font-style:italic;}
+
+/* Ruled lines on notepad (decorative) */
+.np-scroll{
+  background-image:repeating-linear-gradient(
+    transparent,
+    transparent 30.6px,
+    rgba(255,209,220,0.18) 30.6px,
+    rgba(255,209,220,0.18) 32px
+  );
+  background-position:0 54px;/* align with line-height */
+}
+
+/* ── 17. EMPTY STATES ─────────────────────────────────────────────────── */
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;
+  padding:40px 24px;gap:12px;text-align:center;
+}
+.empty-state-title{font-size:17px;font-weight:800;color:var(--text-600);}
+.empty-state-sub  {font-size:14px;color:var(--text-400);line-height:1.6;}
+
+/* ── 18. ANIMATIONS ─────────────────────────────────────────────────── */
+@keyframes float-y{
+  0%,100%{transform:translateY(0);}
+  50%    {transform:translateY(-11px);}
+}
+@keyframes pop-in{
+  0%  {transform:scale(0.75) translateY(8px);opacity:0;}
+  65% {transform:scale(1.05) translateY(-1px);opacity:1;}
+  100%{transform:scale(1)    translateY(0);  opacity:1;}
+}
+@keyframes shimmer{
+  0%  {background-position:-200% center;}
+  100%{background-position: 200% center;}
+}
+@keyframes halo-pulse{
+  0%,100%{box-shadow:0 0 0 0px rgba(255,107,157,0.30),0 10px 40px rgba(255,107,157,0.45);}
+  50%    {box-shadow:0 0 0 8px rgba(255,107,157,0.10),0 10px 40px rgba(255,107,157,0.45);}
+}
+
+.float-anim { animation: float-y 3.4s ease-in-out infinite; }
+.pop-in     { animation: pop-in  0.38s var(--ease-spring) both; }
+.fab-hero   { animation: halo-pulse 2.8s ease-in-out infinite; }
+.fab-hero:active { animation: none; }
+
+/* ── 19. DESKTOP SIDEBAR ────────────────────────────────────────────── */
+#sidebar{display:none;}
+@media(min-width:768px){
+  #app{flex-direction:row;}
+  #sidebar{
+    display:flex;flex-direction:column;
+    width:var(--sidebar-w);flex-shrink:0;
+    height:100%;z-index:10;
+    background:rgba(255,242,250,0.78);
+    backdrop-filter:blur(28px) saturate(200%);
+    -webkit-backdrop-filter:blur(28px) saturate(200%);
+    border-right:3px solid rgba(255,182,193,0.40);
+    box-shadow:4px 0 28px rgba(255,107,157,0.09);
+  }
+  .sb-logo{
+    padding:calc(24px + var(--safe-t)) 20px 18px;
+    border-bottom:2.5px solid rgba(255,209,220,0.30);
+    display:flex;align-items:center;gap:12px;
+  }
+  .sb-name{font-size:18px;font-weight:900;letter-spacing:-0.4px;
+    background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .sb-tag{font-size:10px;color:var(--text-400);font-weight:600;margin-top:1px;}
+  .sb-nav{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:3px;}
+  .sb-btn{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 13px;border-radius:var(--r-md);
+    width:100%;text-align:left;
+    transition:all var(--dur-fast) var(--ease-smooth);
+  }
+  .sb-btn:hover{background:rgba(255,209,220,0.30);}
+  .sb-btn.active{
+    background:linear-gradient(135deg,rgba(255,107,157,0.09),rgba(169,112,200,0.07));
+    box-shadow:inset 0 0 0 2px rgba(255,107,157,0.18);
+  }
+  .sb-ico{
+    width:38px;height:38px;border-radius:var(--r-sm);
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    background:rgba(255,255,255,0.65);
+    border:2px solid rgba(255,209,220,0.40);
+    transition:all var(--dur-fast);
+  }
+  .sb-btn.active .sb-ico{
+    background:linear-gradient(135deg,var(--melody-vivid),var(--lavender-vivid));
+    border-color:transparent;
+  }
+  .sb-ico svg{width:18px;height:18px;stroke:var(--text-400);fill:none;stroke-width:2;transition:stroke var(--dur-fast);}
+  .sb-btn.active .sb-ico svg{stroke:#fff;}
+  .sb-lbl{font-size:14px;font-weight:700;color:var(--text-600);transition:color var(--dur-fast);}
+  .sb-btn.active .sb-lbl{color:var(--melody-vivid);}
+  .sb-foot{
+    padding:16px 18px;border-top:2.5px solid rgba(255,209,220,0.25);
+    display:flex;align-items:center;gap:10px;
+  }
+  .sb-foot-txt{font-size:11px;color:var(--text-400);line-height:1.5;}
+  .sb-foot-txt strong{color:var(--text-600);}
+  /* Adjust layouts for desktop */
+  #main-content{flex:1;overflow:hidden;padding-top:0;}
+  #tab-bar{display:none!important;}
+  .sheet{
+    max-width:460px;
+    left:calc(var(--sidebar-w) + ((100% - var(--sidebar-w) - 460px) / 2));
+    right:auto;width:460px;
+    border-radius:var(--r-xl);bottom:20px;
+    transform:translateY(calc(100% + 20px));
+  }
+  .sheet.on{transform:translateY(0);}
+  #notepad{left:var(--sidebar-w);}
+}
+
+/* ── 20. SCROLLBARS ───────────────────────────────────────────────────── */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,107,157,0.20);border-radius:2px;}
   </style>
 </head>
 <body>
 
-<!-- ====================================================
-     SVG DEFS (reusable icons)
-==================================================== -->
+<!-- ═══════════════════════════════════════════════════════════════════════
+     REUSABLE SVG ICON DEFS
+═══════════════════════════════════════════════════════════════════════════ -->
 <svg style="display:none" aria-hidden="true">
   <defs>
-    <!-- Calendar icon -->
-    <symbol id="ic-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="3" y="4" width="18" height="18" rx="3"/>
+    <symbol id="ic-cal"    viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="3.5"/>
       <line x1="3" y1="9" x2="21" y2="9"/>
-      <line x1="8" y1="2" x2="8" y2="6"/>
-      <line x1="16" y1="2" x2="16" y2="6"/>
+      <line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>
     </symbol>
-    <!-- Notes icon -->
-    <symbol id="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="ic-vault"  viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
       <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
       <polyline points="14 2 14 8 20 8"/>
-      <line x1="16" y1="13" x2="8" y2="13"/>
-      <line x1="16" y1="17" x2="8" y2="17"/>
+      <line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
     </symbol>
-    <!-- Plus icon -->
-    <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <symbol id="ic-plus"   viewBox="0 0 24 24" stroke-linecap="round">
       <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
     </symbol>
-    <!-- Chevron left -->
-    <symbol id="ic-chevron-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <symbol id="ic-back"   viewBox="0 0 24 24" stroke-linecap="round">
       <polyline points="15 18 9 12 15 6"/>
     </symbol>
-    <!-- Chevron right -->
-    <symbol id="ic-chevron-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <symbol id="ic-next"   viewBox="0 0 24 24" stroke-linecap="round">
       <polyline points="9 18 15 12 9 6"/>
     </symbol>
-    <!-- X close -->
-    <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <symbol id="ic-x"      viewBox="0 0 24 24" stroke-linecap="round">
       <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
     </symbol>
-    <!-- Search -->
-    <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <symbol id="ic-search" viewBox="0 0 24 24" stroke-linecap="round">
       <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
     </symbol>
-    <!-- Trash -->
-    <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <symbol id="ic-trash"  viewBox="0 0 24 24" stroke-linecap="round">
       <polyline points="3 6 5 6 21 6"/>
       <path d="M19 6l-1 14H6L5 6"/>
       <path d="M10 11v6"/><path d="M14 11v6"/>
     </symbol>
-    <!-- External link -->
-    <symbol id="ic-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <symbol id="ic-link"   viewBox="0 0 24 24" stroke-linecap="round">
       <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-      <polyline points="15 3 21 3 21 9"/>
-      <line x1="10" y1="14" x2="21" y2="3"/>
+      <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+    </symbol>
+    <symbol id="ic-check"  viewBox="0 0 24 24" stroke-linecap="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+    <symbol id="ic-dot"    viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" fill="currentColor"/>
     </symbol>
   </defs>
 </svg>
 
-<!-- ====================================================
+<!-- ═══════════════════════════════════════════════════════════════════════
+     PARTICLE LAYER (JS-populated)
+═══════════════════════════════════════════════════════════════════════════ -->
+<div id="particles" aria-hidden="true"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
      APP ROOT
-==================================================== -->
+═══════════════════════════════════════════════════════════════════════════ -->
 <div id="app">
 
-  <!-- ============================================
-       DESKTOP SIDEBAR
-  ============================================ -->
+  <!-- ── DESKTOP SIDEBAR ── -->
   <aside id="sidebar" role="navigation" aria-label="Main Navigation">
-
-    <!-- Logo -->
     <div class="sb-logo">
-      <!-- My Melody SVG logo mark -->
-      <svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <ellipse cx="20" cy="24" rx="12.5" ry="11.5" fill="#FFD1DC"/>
-        <path d="M7.5 22 Q7.5 11 20 11 Q32.5 11 32.5 22" fill="#FF8FAB"/>
-        <ellipse cx="11.5" cy="12" rx="5" ry="6.5" fill="#FF8FAB"/>
-        <ellipse cx="28.5" cy="12" rx="5" ry="6.5" fill="#FF8FAB"/>
-        <ellipse cx="11.5" cy="12" rx="2.8" ry="4" fill="#FFD1DC"/>
-        <ellipse cx="28.5" cy="12" rx="2.8" ry="4" fill="#FFD1DC"/>
-        <ellipse cx="16" cy="25" rx="2.3" ry="2.5" fill="#1a1a2e"/>
-        <ellipse cx="24" cy="25" rx="2.3" ry="2.5" fill="#1a1a2e"/>
-        <circle cx="16.9" cy="24.2" r="0.8" fill="white"/>
-        <circle cx="24.9" cy="24.2" r="0.8" fill="white"/>
-        <ellipse cx="20" cy="29" rx="1.7" ry="1.1" fill="#FF6B9D"/>
-        <!-- Bow -->
-        <path d="M16 16 L10 12 L16 14.5Z" fill="#FF6B9D"/>
-        <path d="M24 16 L30 12 L24 14.5Z" fill="#FF6B9D"/>
-        <circle cx="20" cy="15.5" r="2.2" fill="#FF6B9D"/>
+      <!-- My Melody mini SVG for sidebar -->
+      <svg width="42" height="42" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Body -->
+        <ellipse cx="50" cy="75" rx="32" ry="28" fill="#FFD1DC"/>
+        <!-- Hood back -->
+        <path d="M20 58 Q18 38 36 28 Q50 20 64 28 Q82 38 80 58 Q68 48 50 48 Q32 48 20 58Z" fill="#FFB6C1"/>
+        <!-- Left ear (upright) -->
+        <ellipse cx="30" cy="22" rx="9" ry="18" fill="#FFB6C1"/>
+        <ellipse cx="30" cy="22" rx="5"  ry="13" fill="#FFDBEA"/>
+        <!-- Right ear (drooping — curves down to right) -->
+        <path d="M68 16 Q82 8 88 22 Q90 32 76 44 Q70 48 66 46 Q60 42 62 34 Q64 26 68 16Z" fill="#FFB6C1"/>
+        <path d="M70 18 Q80 12 84 24 Q85 32 74 42 Q68 44 66 40 Q64 34 67 26 Z" fill="#FFDBEA"/>
+        <!-- Hood front (covers top of face) -->
+        <path d="M22 60 Q22 42 50 40 Q78 42 78 60 Q70 52 50 52 Q30 52 22 60Z" fill="#FFB6C1"/>
+        <!-- Face (white) -->
+        <ellipse cx="50" cy="70" rx="26" ry="24" fill="#FFFAFA"/>
+        <!-- Eyes -->
+        <ellipse cx="41" cy="68" rx="4"   ry="4.5" fill="#1a0a1a"/>
+        <ellipse cx="59" cy="68" rx="4"   ry="4.5" fill="#1a0a1a"/>
+        <ellipse cx="42.4" cy="66.5" rx="1.5" ry="1.5" fill="white"/>
+        <ellipse cx="60.4" cy="66.5" rx="1.5" ry="1.5" fill="white"/>
+        <!-- Nose -->
+        <ellipse cx="50" cy="76" rx="2.5" ry="1.8" fill="#FF6B9D"/>
+        <!-- Blush -->
+        <ellipse cx="36" cy="74" rx="5" ry="3" fill="rgba(255,182,193,0.55)"/>
+        <ellipse cx="64" cy="74" rx="5" ry="3" fill="rgba(255,182,193,0.55)"/>
+        <!-- Flower at base of left ear -->
+        <circle cx="30" cy="41" r="7" fill="white" stroke="#FFB6C1" stroke-width="1.5"/>
+        <circle cx="30" cy="37" r="3.5" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+        <circle cx="34" cy="39" r="3.5" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+        <circle cx="34" cy="44" r="3.5" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+        <circle cx="30" cy="46" r="3.5" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+        <circle cx="26" cy="44" r="3.5" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+        <circle cx="26" cy="39" r="3.5" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+        <circle cx="30" cy="41" r="3.8" fill="#FFE066"/>
       </svg>
       <div>
-        <div class="sb-app-name">Melo-Hana</div>
-        <div class="sb-tagline">Meeting Hub ✿</div>
+        <div class="sb-name">Melo-Hana</div>
+        <div class="sb-tag">Meeting Hub V2 ✿</div>
       </div>
     </div>
 
-    <!-- Nav items -->
     <nav class="sb-nav">
       <button class="sb-btn active" data-tab="calendar">
-        <div class="sb-icon"><svg><use href="#ic-cal"/></svg></div>
-        <span class="sb-label">Calendar</span>
+        <div class="sb-ico"><svg stroke-width="2"><use href="#ic-cal"/></svg></div>
+        <span class="sb-lbl">Calendar</span>
       </button>
-      <button class="sb-btn" data-tab="notes">
-        <div class="sb-icon"><svg><use href="#ic-note"/></svg></div>
-        <span class="sb-label">Notes</span>
+      <button class="sb-btn" data-tab="vault">
+        <div class="sb-ico"><svg stroke-width="2"><use href="#ic-vault"/></svg></div>
+        <span class="sb-lbl">Vault</span>
       </button>
       <button class="sb-btn" data-tab="quick">
-        <div class="sb-icon"><svg><use href="#ic-plus"/></svg></div>
-        <span class="sb-label">Quick Add</span>
+        <div class="sb-ico"><svg stroke-width="2"><use href="#ic-plus"/></svg></div>
+        <span class="sb-lbl">Quick Add</span>
       </button>
     </nav>
 
-    <!-- Footer with Usahana -->
-    <div class="sb-footer">
-      <div class="sb-footer-inner">
-        <!-- Usahana mini SVG -->
-        <svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <ellipse cx="16" cy="21" rx="11" ry="10" fill="#E0F7FA"/>
-          <ellipse cx="9" cy="9" rx="4" ry="6.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.2"/>
-          <ellipse cx="23" cy="9" rx="4" ry="6.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.2"/>
-          <ellipse cx="9" cy="9" rx="2" ry="4" fill="#FFB3C8"/>
-          <ellipse cx="23" cy="9" rx="2" ry="4" fill="#FFB3C8"/>
-          <circle cx="12.5" cy="21" r="2" fill="#2d2d2d"/>
-          <circle cx="19.5" cy="21" r="2" fill="#2d2d2d"/>
-          <circle cx="13.2" cy="20.3" r="0.7" fill="white"/>
-          <circle cx="20.2" cy="20.3" r="0.7" fill="white"/>
-          <ellipse cx="16" cy="24.2" r="1.3" rx="1.3" ry="0.9" fill="#FFB3C8"/>
-          <!-- flower -->
-          <circle cx="23" cy="4"  r="1.8" fill="#FFEB3B" opacity="0.9"/>
-          <circle cx="25" cy="2.8" r="1.4" fill="#FF8FAB" opacity="0.9"/>
-          <circle cx="25.2" cy="5.3" r="1.4" fill="#B2EBF2" opacity="0.9"/>
-          <circle cx="23.5" cy="6.5" r="1.4" fill="#C8E6C9" opacity="0.9"/>
-          <circle cx="21.2" cy="5.5" r="1.4" fill="#E1BEE7" opacity="0.9"/>
-        </svg>
-        <div class="sb-footer-text">
-          <strong>Melo-Hana v1.0</strong><br>Stay Kawaii ✿
-        </div>
+    <div class="sb-foot">
+      <!-- Usahana mini for sidebar footer -->
+      <svg width="34" height="34" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="50" cy="80" rx="28" ry="24" fill="#87CEEB"/>
+        <!-- Left ear (orange) -->
+        <ellipse cx="30" cy="24" rx="8" ry="18" fill="#FFCC80"/>
+        <ellipse cx="30" cy="24" rx="4.5" ry="12" fill="#FFAA40"/>
+        <!-- Right ear (sky blue) -->
+        <ellipse cx="70" cy="24" rx="8" ry="18" fill="#B3E5FC"/>
+        <ellipse cx="70" cy="24" rx="4.5" ry="12" fill="#81D4FA"/>
+        <!-- Face -->
+        <ellipse cx="50" cy="64" rx="26" ry="24" fill="white"/>
+        <ellipse cx="41" cy="62" rx="3.5" ry="4" fill="#1a0a1a"/>
+        <ellipse cx="59" cy="62" rx="3.5" ry="4" fill="#1a0a1a"/>
+        <ellipse cx="42.2" cy="60.6" rx="1.2" ry="1.2" fill="white"/>
+        <ellipse cx="60.2" cy="60.6" rx="1.2" ry="1.2" fill="white"/>
+        <ellipse cx="50" cy="70"  rx="2.2" ry="1.6" fill="#FFB3C8"/>
+        <ellipse cx="37" cy="67"  rx="4.5" ry="2.5" fill="rgba(255,182,193,0.5)"/>
+        <ellipse cx="63" cy="67"  rx="4.5" ry="2.5" fill="rgba(255,182,193,0.5)"/>
+      </svg>
+      <div class="sb-foot-txt">
+        <strong>All notes auto-saved</strong><br>Stay kawaii ✿
       </div>
     </div>
   </aside>
 
-  <!-- ============================================
-       MAIN CONTENT AREA
-  ============================================ -->
+  <!-- ── MAIN CONTENT ── -->
   <main id="main-content">
 
-    <!-- ==========================================
-         TAB 1: CALENDAR
-    ========================================== -->
-    <section id="view-calendar" class="view active" role="main" aria-label="Calendar">
+    <!-- ════════════════════════════════════════════════
+         VIEW: CALENDAR
+    ════════════════════════════════════════════════ -->
+    <section id="view-calendar" class="view active" aria-label="Calendar">
 
-      <!-- Header -->
       <div class="view-header">
         <div class="header-row">
           <h1 class="view-title">Calendar</h1>
-          <!-- My Melody header accent -->
-          <svg class="header-character" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <ellipse cx="24" cy="30" rx="15" ry="14" fill="#FFD1DC"/>
-            <path d="M9 28 Q9 15 24 15 Q39 15 39 28" fill="#FF8FAB"/>
-            <ellipse cx="14.5" cy="17" rx="6.5" ry="8" fill="#FF8FAB"/>
-            <ellipse cx="33.5" cy="17" rx="6.5" ry="8" fill="#FF8FAB"/>
-            <ellipse cx="14.5" cy="17" rx="3.5" ry="5" fill="#FFD1DC"/>
-            <ellipse cx="33.5" cy="17" rx="3.5" ry="5" fill="#FFD1DC"/>
-            <ellipse cx="19.5" cy="31" rx="3" ry="3.2" fill="#1a1a2e"/>
-            <ellipse cx="28.5" cy="31" rx="3" ry="3.2" fill="#1a1a2e"/>
-            <circle cx="20.8" cy="30.0" r="1.0" fill="white"/>
-            <circle cx="29.8" cy="30.0" r="1.0" fill="white"/>
-            <ellipse cx="24"  cy="36"  rx="2.2" ry="1.5" fill="#FF6B9D"/>
-            <path d="M20 21.5 L12.5 16.5 L20 19.5Z" fill="#FF6B9D"/>
-            <path d="M28 21.5 L35.5 16.5 L28 19.5Z" fill="#FF6B9D"/>
-            <circle cx="24" cy="21" r="3" fill="#FF6B9D"/>
+          <!-- My Melody head accent (compact) -->
+          <svg width="46" height="46" viewBox="0 0 100 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="30" cy="22" rx="9" ry="18" fill="#FFB6C1"/>
+            <ellipse cx="30" cy="22" rx="5" ry="13" fill="#FFDBEA"/>
+            <path d="M68 16 Q82 8 88 22 Q90 32 76 44 Q70 48 66 46 Q60 42 62 34 Q64 26 68 16Z" fill="#FFB6C1"/>
+            <path d="M70 18 Q80 12 84 24 Q85 32 74 42 Q68 44 66 40 Q64 34 67 26 Z" fill="#FFDBEA"/>
+            <ellipse cx="50" cy="65" rx="34" ry="32" fill="#FFD1DC"/>
+            <path d="M18 62 Q18 42 50 40 Q82 42 82 62 Q72 54 50 54 Q28 54 18 62Z" fill="#FFB6C1"/>
+            <ellipse cx="50" cy="72" rx="28" ry="26" fill="#FFFAFA"/>
+            <ellipse cx="41" cy="70" rx="4" ry="4.5" fill="#1a0a1a"/>
+            <ellipse cx="59" cy="70" rx="4" ry="4.5" fill="#1a0a1a"/>
+            <ellipse cx="42.4" cy="68.5" rx="1.5" ry="1.5" fill="white"/>
+            <ellipse cx="60.4" cy="68.5" rx="1.5" ry="1.5" fill="white"/>
+            <ellipse cx="50" cy="78"  rx="2.5" ry="1.8" fill="#FF6B9D"/>
+            <ellipse cx="37" cy="76"  rx="5" ry="3" fill="rgba(255,182,193,0.55)"/>
+            <ellipse cx="63" cy="76"  rx="5" ry="3" fill="rgba(255,182,193,0.55)"/>
+            <circle cx="30" cy="40" r="6" fill="white" stroke="#FFB6C1" stroke-width="1.5"/>
+            <circle cx="30" cy="36.5" r="3" fill="white" stroke="#FFB6C1" stroke-width="1"/>
+            <circle cx="33.5" cy="38.5" r="3" fill="white" stroke="#FFB6C1" stroke-width="1"/>
+            <circle cx="33.5" cy="42.5" r="3" fill="white" stroke="#FFB6C1" stroke-width="1"/>
+            <circle cx="30" cy="44.5" r="3" fill="white" stroke="#FFB6C1" stroke-width="1"/>
+            <circle cx="26.5" cy="42.5" r="3" fill="white" stroke="#FFB6C1" stroke-width="1"/>
+            <circle cx="26.5" cy="38.5" r="3" fill="white" stroke="#FFB6C1" stroke-width="1"/>
+            <circle cx="30" cy="40" r="3.5" fill="#FFE066"/>
           </svg>
         </div>
       </div>
 
       <!-- Month nav -->
-      <div class="calendar-nav">
+      <div class="cal-nav">
         <button class="cal-nav-btn" id="prevMonthBtn" aria-label="Previous month">
-          <svg><use href="#ic-chevron-l"/></svg>
+          <svg stroke-width="2.5" stroke-linecap="round" fill="none" stroke="var(--melody-vivid)"><use href="#ic-back"/></svg>
         </button>
-        <div class="month-year-display">
+        <div class="month-label">
           <div class="month-name" id="monthName">—</div>
           <div class="year-name"  id="yearName">—</div>
         </div>
         <button class="cal-nav-btn" id="nextMonthBtn" aria-label="Next month">
-          <svg><use href="#ic-chevron-r"/></svg>
+          <svg stroke-width="2.5" stroke-linecap="round" fill="none" stroke="var(--melody-vivid)"><use href="#ic-next"/></svg>
         </button>
       </div>
 
       <!-- Grid -->
-      <div class="calendar-grid">
-        <div class="cal-day-headers">
-          <div class="cal-day-header">Su</div>
-          <div class="cal-day-header">Mo</div>
-          <div class="cal-day-header">Tu</div>
-          <div class="cal-day-header">We</div>
-          <div class="cal-day-header">Th</div>
-          <div class="cal-day-header">Fr</div>
-          <div class="cal-day-header">Sa</div>
+      <div class="cal-grid-wrap">
+        <div class="cal-dow-row">
+          <div class="cal-dow">Su</div><div class="cal-dow">Mo</div>
+          <div class="cal-dow">Tu</div><div class="cal-dow">We</div>
+          <div class="cal-dow">Th</div><div class="cal-dow">Fr</div>
+          <div class="cal-dow">Sa</div>
         </div>
-        <div class="cal-days" id="calDays"></div>
+        <div class="cal-days" id="calDays" role="grid" aria-label="Calendar grid"></div>
       </div>
 
       <!-- Agenda strip -->
-      <div class="cal-agenda-strip">
-        <div class="strip-title" id="stripTitle">Today</div>
-        <div class="strip-events" id="stripEvents"></div>
+      <div class="agenda-strip" id="agendaStrip">
+        <div class="strip-head">
+          <div class="strip-title" id="stripTitle">Today ✿</div>
+          <button class="strip-add-btn" id="stripAddBtn" aria-label="Add meeting">
+            <svg><use href="#ic-plus"/></svg> Add
+          </button>
+        </div>
+        <div class="strip-body" id="stripBody"></div>
       </div>
 
     </section>
 
-    <!-- ==========================================
-         TAB 2: NOTES
-    ========================================== -->
-    <section id="view-notes" class="view" role="main" aria-label="Meeting Notes">
+    <!-- ════════════════════════════════════════════════
+         VIEW: VAULT (NOTES)
+    ════════════════════════════════════════════════ -->
+    <section id="view-vault" class="view" aria-label="Meeting Vault">
 
-      <!-- Header -->
       <div class="view-header">
         <div class="header-row">
-          <h1 class="view-title">Notes</h1>
-          <!-- Usahana header accent -->
-          <svg class="header-character" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <ellipse cx="24" cy="32" rx="15" ry="14" fill="#E0F7FA"/>
-            <ellipse cx="13" cy="13" rx="6" ry="9.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.5"/>
-            <ellipse cx="35" cy="13" rx="6" ry="9.5" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="1.5"/>
-            <ellipse cx="13" cy="13" rx="3" ry="6" fill="#FFB3C8"/>
-            <ellipse cx="35" cy="13" rx="3" ry="6" fill="#FFB3C8"/>
-            <circle cx="19.5" cy="32" r="3" fill="#2d2d2d"/>
-            <circle cx="28.5" cy="32" r="3" fill="#2d2d2d"/>
-            <circle cx="20.7" cy="30.8" r="1.0" fill="white"/>
-            <circle cx="29.7" cy="30.8" r="1.0" fill="white"/>
-            <ellipse cx="24" cy="37" rx="2.2" ry="1.5" fill="#FFB3C8"/>
-            <!-- rainbow bouquet -->
-            <circle cx="35" cy="5"  r="2.5" fill="#FFEB3B" opacity="0.95"/>
-            <circle cx="38" cy="3"  r="2"   fill="#FF8FAB" opacity="0.95"/>
-            <circle cx="39" cy="6.5" r="2"  fill="#B2EBF2" opacity="0.95"/>
-            <circle cx="37" cy="9"  r="2"   fill="#C8E6C9" opacity="0.95"/>
-            <circle cx="33.5" cy="8" r="2"  fill="#E1BEE7" opacity="0.95"/>
+          <h1 class="view-title">Vault</h1>
+          <!-- Usahana compact head -->
+          <svg width="46" height="46" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <ellipse cx="27" cy="22" rx="8" ry="17" fill="#FFCC80"/>
+            <ellipse cx="27" cy="22" rx="4.5" ry="11" fill="#FFAA40"/>
+            <ellipse cx="73" cy="22" rx="8"   ry="17" fill="#B3E5FC"/>
+            <ellipse cx="73" cy="22" rx="4.5" ry="11" fill="#81D4FA"/>
+            <ellipse cx="50" cy="63" rx="30"  ry="30" fill="#87CEEB"/>
+            <ellipse cx="50" cy="60" rx="27"  ry="26" fill="white"/>
+            <ellipse cx="40" cy="58" rx="3.8" ry="4.3" fill="#1a0a1a"/>
+            <ellipse cx="60" cy="58" rx="3.8" ry="4.3" fill="#1a0a1a"/>
+            <ellipse cx="41.3" cy="56.7" rx="1.3" ry="1.3" fill="white"/>
+            <ellipse cx="61.3" cy="56.7" rx="1.3" ry="1.3" fill="white"/>
+            <ellipse cx="50"   cy="66"   rx="2.3" ry="1.7" fill="#FFB3C8"/>
+            <ellipse cx="37"   cy="64"   rx="5"   ry="2.8" fill="rgba(255,182,193,0.5)"/>
+            <ellipse cx="63"   cy="64"   rx="5"   ry="2.8" fill="rgba(255,182,193,0.5)"/>
           </svg>
         </div>
       </div>
 
-      <!-- Search -->
       <div class="search-wrap">
-        <div class="search-bar">
-          <svg><use href="#ic-search"/></svg>
-          <input type="search" class="search-input" id="notesSearch"
-            placeholder="Search meetings…" autocomplete="off" autocorrect="off" spellcheck="false">
+        <div class="search-box">
+          <svg stroke-width="2" fill="none"><use href="#ic-search"/></svg>
+          <input type="search" class="search-input" id="vaultSearch"
+            placeholder="Search meetings & notes…" autocomplete="off" spellcheck="false">
         </div>
       </div>
 
-      <!-- Notes list (populated by JS) -->
-      <div class="notes-list" id="notesList"></div>
+      <div class="vault-list" id="vaultList"></div>
 
     </section>
 
-    <!-- ==========================================
-         TAB 3: QUICK ADD
-    ========================================== -->
-    <section id="view-quick" class="view" role="main" aria-label="Quick Add">
+    <!-- ════════════════════════════════════════════════
+         VIEW: QUICK ADD
+    ════════════════════════════════════════════════ -->
+    <section id="view-quick" class="view" aria-label="Quick Add Meeting">
 
       <div class="quick-hero">
-        <!-- Characters -->
-        <div class="quick-characters float-anim" aria-hidden="true">
-          <!-- My Melody large -->
-          <svg width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="35" cy="44" rx="20" ry="19" fill="#FFD1DC"/>
-            <path d="M15 41 Q15 22 35 22 Q55 22 55 41" fill="#FF8FAB"/>
-            <ellipse cx="20" cy="24" rx="8.5" ry="10.5" fill="#FF8FAB"/>
-            <ellipse cx="50" cy="24" rx="8.5" ry="10.5" fill="#FF8FAB"/>
-            <ellipse cx="20" cy="24" rx="5"   rx="5"   ry="6.5" fill="#FFD1DC"/>
-            <ellipse cx="50" cy="24" rx="5"   ry="6.5" fill="#FFD1DC"/>
-            <ellipse cx="28.5" cy="45" rx="4"  ry="4.4" fill="#1a1a2e"/>
-            <ellipse cx="41.5" cy="45" rx="4"  ry="4.4" fill="#1a1a2e"/>
-            <circle cx="30.3" cy="43.6" r="1.4" fill="white"/>
-            <circle cx="43.3" cy="43.6" r="1.4" fill="white"/>
-            <ellipse cx="35" cy="52" rx="3" ry="2" fill="#FF6B9D"/>
-            <path d="M28 31 L18 25 L28 28Z" fill="#FF6B9D"/>
-            <path d="M42 31 L52 25 L42 28Z" fill="#FF6B9D"/>
-            <circle cx="35" cy="30" r="4" fill="#FF6B9D"/>
+        <!-- Characters — My Melody & Usahana side by side, floating -->
+        <div class="quick-chars float-anim" aria-hidden="true">
+          <!-- My Melody full body -->
+          <svg width="90" height="100" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="85" rx="36" ry="25" fill="#FFD1DC"/>
+            <ellipse cx="50" cy="80" rx="30" ry="28" fill="#FFD1DC"/>
+            <path d="M22 65 Q20 44 38 33 Q50 24 62 33 Q80 44 78 65 Q67 55 50 55 Q33 55 22 65Z" fill="#FFB6C1"/>
+            <ellipse cx="28" cy="25" rx="10" ry="21" fill="#FFB6C1"/>
+            <ellipse cx="28" cy="25" rx="6"  ry="15" fill="#FFDBEA"/>
+            <path d="M68 18 Q86 8 92 25 Q95 38 78 53 Q72 58 67 55 Q60 50 63 40 Q66 30 68 18Z" fill="#FFB6C1"/>
+            <path d="M70 21 Q84 13 88 28 Q90 38 76 51 Q70 54 67 50 Q64 43 67 34 Z" fill="#FFDBEA"/>
+            <path d="M24 68 Q24 48 50 46 Q76 48 76 68 Q67 60 50 60 Q33 60 24 68Z" fill="#FFB6C1"/>
+            <ellipse cx="50" cy="78" rx="28" ry="26" fill="#FFFAFA"/>
+            <ellipse cx="40" cy="76" rx="4.5" ry="5" fill="#1a0a1a"/>
+            <ellipse cx="60" cy="76" rx="4.5" ry="5" fill="#1a0a1a"/>
+            <ellipse cx="41.7" cy="74.3" rx="1.7" ry="1.7" fill="white"/>
+            <ellipse cx="61.7" cy="74.3" rx="1.7" ry="1.7" fill="white"/>
+            <ellipse cx="50"   cy="85"   rx="3"   ry="2.2" fill="#FF6B9D"/>
+            <ellipse cx="36"   cy="83"   rx="6"   ry="3.2" fill="rgba(255,182,193,0.55)"/>
+            <ellipse cx="64"   cy="83"   rx="6"   ry="3.2" fill="rgba(255,182,193,0.55)"/>
+            <!-- Flower on left ear -->
+            <circle cx="28" cy="48" r="8.5" fill="white" stroke="#FFB6C1" stroke-width="1.5"/>
+            <circle cx="28" cy="43.5" r="4.2" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+            <circle cx="32.8" cy="45.8" r="4.2" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+            <circle cx="33"   cy="51"   r="4.2" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+            <circle cx="28"   cy="53.5" r="4.2" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+            <circle cx="23.2" cy="51"   r="4.2" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+            <circle cx="23"   cy="45.8" r="4.2" fill="white" stroke="#FFB6C1" stroke-width="1.2"/>
+            <circle cx="28" cy="48" r="5" fill="#FFE066"/>
           </svg>
 
-          <!-- Sparkle -->
-          <svg width="26" height="26" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg">
-            <path d="M13 2 L15 11 L24 13 L15 15 L13 24 L11 15 L2 13 L11 11Z" fill="#FFD700" opacity="0.85"/>
+          <!-- Sparkle between them -->
+          <svg width="28" height="28" viewBox="0 0 28 28" style="margin-bottom:20px" aria-hidden="true">
+            <path d="M14 2L16.5 11.5L26 14L16.5 16.5L14 26L11.5 16.5L2 14L11.5 11.5Z"
+              fill="#FFE066" opacity="0.9"/>
+            <circle cx="4"  cy="4"  r="2" fill="var(--lavender-mid)" opacity="0.7"/>
+            <circle cx="24" cy="4"  r="1.5" fill="var(--sky-mid)" opacity="0.7"/>
+            <circle cx="4"  cy="24" r="1.5" fill="var(--melody-vivid)" opacity="0.6"/>
           </svg>
 
-          <!-- Usahana large -->
-          <svg width="70" height="70" viewBox="0 0 70 70" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="35" cy="46" rx="20" ry="19" fill="#E0F7FA"/>
-            <ellipse cx="19" cy="19" rx="7.5" ry="12" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="2"/>
-            <ellipse cx="51" cy="19" rx="7.5" ry="12" fill="#E0F7FA" stroke="#B2EBF2" stroke-width="2"/>
-            <ellipse cx="19" cy="19" rx="3.8" ry="7.5" fill="#FFB3C8"/>
-            <ellipse cx="51" cy="19" rx="3.8" ry="7.5" fill="#FFB3C8"/>
-            <circle cx="27.5" cy="46" r="4" fill="#2d2d2d"/>
-            <circle cx="42.5" cy="46" r="4" fill="#2d2d2d"/>
-            <circle cx="29.2" cy="44.4" r="1.4" fill="white"/>
-            <circle cx="44.2" cy="44.4" r="1.4" fill="white"/>
-            <ellipse cx="35" cy="52" rx="3" ry="2" fill="#FFB3C8"/>
-            <!-- flower -->
-            <circle cx="51"  cy="8"   r="3.5" fill="#FFEB3B" opacity="0.95"/>
-            <circle cx="55"  cy="5.5" r="2.8" fill="#FF8FAB" opacity="0.95"/>
-            <circle cx="56"  cy="10"  r="2.8" fill="#B2EBF2" opacity="0.95"/>
-            <circle cx="53.5" cy="13" r="2.8" fill="#C8E6C9" opacity="0.95"/>
-            <circle cx="49"  cy="12" r="2.8"  fill="#E1BEE7" opacity="0.95"/>
+          <!-- Usahana full body -->
+          <svg width="90" height="100" viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg">
+            <!-- Body -->
+            <ellipse cx="50" cy="88" rx="32" ry="22" fill="#87CEEB"/>
+            <ellipse cx="50" cy="82" rx="30" ry="26" fill="#87CEEB"/>
+            <!-- Left ear (orange) -->
+            <ellipse cx="28" cy="26" rx="10" ry="22" fill="#FFCC80"/>
+            <ellipse cx="28" cy="26" rx="6"  ry="15" fill="#FFAA40"/>
+            <!-- Right ear (sky blue) -->
+            <ellipse cx="72" cy="26" rx="10" ry="22" fill="#B3E5FC"/>
+            <ellipse cx="72" cy="26" rx="6"  ry="15" fill="#81D4FA"/>
+            <!-- Face -->
+            <ellipse cx="50" cy="72" rx="28" ry="26" fill="white"/>
+            <ellipse cx="40" cy="70" rx="4.5" ry="5" fill="#1a0a1a"/>
+            <ellipse cx="60" cy="70" rx="4.5" ry="5" fill="#1a0a1a"/>
+            <ellipse cx="41.7" cy="68.3" rx="1.7" ry="1.7" fill="white"/>
+            <ellipse cx="61.7" cy="68.3" rx="1.7" ry="1.7" fill="white"/>
+            <ellipse cx="50"   cy="79"   rx="2.8" ry="2" fill="#FFB3C8"/>
+            <ellipse cx="36"   cy="77"   rx="5.5" ry="3" fill="rgba(255,182,193,0.5)"/>
+            <ellipse cx="64"   cy="77"   rx="5.5" ry="3" fill="rgba(255,182,193,0.5)"/>
+            <!-- Bow/flower accent -->
+            <circle cx="72" cy="50" r="8" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.5"/>
+            <circle cx="72" cy="45.5" r="4" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.2"/>
+            <circle cx="76.8" cy="47.8" r="4" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.2"/>
+            <circle cx="77"   cy="53"   r="4" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.2"/>
+            <circle cx="72"   cy="55.5" r="4" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.2"/>
+            <circle cx="67.2" cy="53"   r="4" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.2"/>
+            <circle cx="67"   cy="47.8" r="4" fill="#B3E5FC" stroke="#81D4FA" stroke-width="1.2"/>
+            <circle cx="72"   cy="50"   r="4.5" fill="#FFCC80"/>
           </svg>
         </div>
 
-        <div>
-          <h2 class="quick-title">Meeting Now?<br>Capture It Fast ✿</h2>
-          <p class="quick-subtitle">One tap to open a blank note<br>and start capturing.</p>
-        </div>
+        <h2 class="quick-title">Meeting Now?<br>Let's Capture It ✿</h2>
+        <p class="quick-sub">One tap to open a fresh notepad<br>for instant meeting capture.</p>
 
-        <!-- Big FAB -->
-        <button class="fab-xl" id="fabQuickAdd" aria-label="Start new meeting note">
-          <svg><use href="#ic-plus"/></svg>
+        <button class="fab-hero" id="fabQuickAdd" aria-label="Start new meeting note now">
+          <svg stroke-width="2.5" stroke="white" fill="none"><use href="#ic-plus"/></svg>
         </button>
       </div>
 
-      <!-- Recent meetings -->
+      <!-- Recent meeting cards -->
       <div class="quick-recent" id="quickRecent"></div>
 
     </section>
 
   </main>
 
-  <!-- ============================================
-       BOTTOM TAB BAR (Mobile)
-  ============================================ -->
-  <nav id="tab-bar" role="navigation" aria-label="Tab navigation">
+  <!-- ── BOTTOM TAB BAR ── -->
+  <nav id="tab-bar" role="navigation" aria-label="Tab Navigation">
     <button class="tab-btn active" data-tab="calendar" aria-label="Calendar">
-      <div class="tab-pip"></div>
-      <div class="tab-icon"><svg><use href="#ic-cal"/></svg></div>
+      <div class="tab-icon"><svg stroke-width="2" fill="none"><use href="#ic-cal"/></svg></div>
       <span class="tab-label">Calendar</span>
     </button>
-    <button class="tab-btn" data-tab="notes" aria-label="Notes">
-      <div class="tab-pip"></div>
-      <div class="tab-icon"><svg><use href="#ic-note"/></svg></div>
-      <span class="tab-label">Notes</span>
+    <button class="tab-btn" data-tab="vault" aria-label="Vault">
+      <div class="tab-icon"><svg stroke-width="2" fill="none"><use href="#ic-vault"/></svg></div>
+      <span class="tab-label">Vault</span>
     </button>
     <button class="tab-btn" data-tab="quick" aria-label="Quick Add">
-      <div class="tab-pip"></div>
-      <div class="tab-icon"><svg><use href="#ic-plus"/></svg></div>
+      <div class="tab-icon"><svg stroke-width="2.5" fill="none"><use href="#ic-plus"/></svg></div>
       <span class="tab-label">Quick Add</span>
     </button>
   </nav>
 
-  <!-- ============================================
-       OVERLAY
-  ============================================ -->
-  <div class="overlay" id="overlay"></div>
+  <!-- ── OVERLAY ── -->
+  <div id="overlay" aria-hidden="true"></div>
 
-  <!-- ============================================
-       SHEET: Daily Agenda
-  ============================================ -->
-  <div class="sheet" id="agendaSheet" role="dialog" aria-modal="true" aria-label="Daily agenda">
+  <!-- ════════════════════════════════════════════════
+       SHEET: AGENDA (Daily view)
+  ════════════════════════════════════════════════ -->
+  <div class="sheet" id="agendaSheet" role="dialog" aria-modal="true" aria-label="Day agenda">
     <div class="sheet-handle"></div>
-    <div class="sheet-header">
+    <div class="sheet-hdr">
       <div>
         <div class="sheet-title" id="agendaTitle">Meetings</div>
-        <div class="sheet-sub"   id="agendaDate"></div>
+        <div class="sheet-sub"  id="agendaDateSub"></div>
       </div>
-      <button class="sheet-x" id="closeAgenda" aria-label="Close"><svg><use href="#ic-x"/></svg></button>
+      <button class="sheet-x" id="closeAgendaBtn" aria-label="Close">
+        <svg stroke-width="2.5" fill="none"><use href="#ic-x"/></svg>
+      </button>
     </div>
     <div class="sheet-scroll" id="agendaBody"></div>
-    <div class="sheet-footer" id="agendaFooter"></div>
+    <div class="sheet-foot"   id="agendaFoot"></div>
   </div>
 
-  <!-- ============================================
-       SHEET: Note Editor
-  ============================================ -->
-  <div class="sheet" id="noteSheet" role="dialog" aria-modal="true" aria-label="Meeting note editor">
+  <!-- ════════════════════════════════════════════════
+       SHEET: MEETING FORM (New / Edit header)
+  ════════════════════════════════════════════════ -->
+  <div class="sheet" id="meetingSheet" role="dialog" aria-modal="true" aria-label="Meeting details">
     <div class="sheet-handle"></div>
-    <div class="sheet-header">
+    <div class="sheet-hdr">
       <div>
-        <div class="sheet-title" id="noteSheetTitle">New Meeting</div>
-        <div class="sheet-sub"   id="noteSheetDate"></div>
+        <div class="sheet-title" id="mfTitle">New Meeting</div>
+        <div class="sheet-sub"  id="mfDateSub"></div>
       </div>
-      <button class="sheet-x" id="closeNote" aria-label="Close"><svg><use href="#ic-x"/></svg></button>
+      <button class="sheet-x" id="closeMeetingBtn" aria-label="Close">
+        <svg stroke-width="2.5" fill="none"><use href="#ic-x"/></svg>
+      </button>
     </div>
     <div class="sheet-scroll">
-      <div class="form-group">
-        <label class="form-label" for="fTitle">Meeting Title</label>
-        <input type="text" class="form-input" id="fTitle" placeholder="e.g. Weekly Sync" autocomplete="off">
+      <div class="form-grp">
+        <label class="form-lbl" for="fTitle">Meeting Title *</label>
+        <input type="text" class="form-inp" id="fTitle" placeholder="e.g. Weekly Sync" autocomplete="off">
       </div>
       <div class="time-row">
-        <div class="form-group">
-          <label class="form-label" for="fTime">Time</label>
-          <input type="time" class="form-input" id="fTime">
+        <div class="form-grp">
+          <label class="form-lbl" for="fTime">Time</label>
+          <input type="time" class="form-inp" id="fTime">
         </div>
-        <div class="form-group">
-          <label class="form-label" for="fLink">Meeting Link</label>
-          <input type="url" class="form-input" id="fLink" placeholder="https://meet.google.com/…" autocomplete="off">
+        <div class="form-grp">
+          <label class="form-lbl" for="fLink">Meeting Link</label>
+          <input type="url" class="form-inp" id="fLink" placeholder="https://meet.google.com/…" autocomplete="off">
         </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="fNotes">Notes / Summary</label>
-        <textarea class="form-textarea" id="fNotes" rows="6"
-          placeholder="Jot down agenda, action items, decisions…"></textarea>
       </div>
     </div>
-    <div class="sheet-footer">
-      <div class="btn-row" id="noteSheetBtns"></div>
+    <div class="sheet-foot">
+      <div class="btn-row" id="mfBtns"></div>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════
+       FULL-SCREEN NOTEPAD
+  ════════════════════════════════════════════════ -->
+  <div id="notepad" role="main" aria-label="Meeting Notepad">
+    <div class="notepad-topbar" id="notepadTopbar">
+      <button class="np-back-btn" id="npBackBtn" aria-label="Close notepad">
+        <svg stroke-width="2.5" fill="none"><use href="#ic-back"/></svg>
+      </button>
+      <div class="np-meta">
+        <div class="np-meeting-title" id="npMeetingTitle">Meeting Notes</div>
+        <div class="np-date-line"     id="npDateLine"></div>
+      </div>
+      <div class="np-save-badge" id="npSaveBadge" aria-live="polite">
+        <svg><use href="#ic-check"/></svg>
+        <span id="npSaveLabel">Saved</span>
+      </div>
+    </div>
+    <!-- Scrollable notepad area -->
+    <div class="np-scroll" id="npScroll">
+      <textarea
+        id="notepadTextarea"
+        placeholder="Start typing your meeting notes here…&#10;&#10;• Agenda items&#10;• Decisions made&#10;• Action items&#10;• Follow-ups"
+        autocorrect="on"
+        autocapitalize="sentences"
+        spellcheck="true"
+        aria-label="Meeting notes"
+      ></textarea>
     </div>
   </div>
 
 </div><!-- /#app -->
 
-<!-- ====================================================
+<!-- ═══════════════════════════════════════════════════════════════════════
      JAVASCRIPT — MVC Architecture
-==================================================== -->
+     Model:      State + StorageController
+     View:       CalendarView, VaultView, QuickView, NotepadView
+     Controller: TabCtrl, CalCtrl, AgendaCtrl, MeetingFormCtrl,
+                 NotepadCtrl, ParticleCtrl, App
+═══════════════════════════════════════════════════════════════════════════ -->
 <script>
 "use strict";
 
-/* ====================================================
-   MODEL LAYER
-   StorageController: All localStorage I/O
-   AppState: Runtime application state
-==================================================== */
+/* ═══════════════════════════════════════════════════════════
+   MODEL: APPLICATION STATE
+   Single source of truth for entire app runtime.
+═══════════════════════════════════════════════════════════ */
+const State = {
+  activeTab:    'calendar',
+  cal: {
+    year:     new Date().getFullYear(),
+    month:    new Date().getMonth(),
+    selected: null    // 'YYYY-MM-DD' | null
+  },
+  agenda:  { open: false, dateKey: null },
+  mf:      { open: false, mode: 'new', dateKey: null, meetingId: null },
+  notepad: { open: false, meetingId: null },
+  search:  ''
+};
 
-/**
- * StorageController
- * Manages JSON data persistence in localStorage.
- * Data shape: { events: { "YYYY-MM-DD": [event, ...] } }
- */
-const StorageController = (() => {
-  const KEY = 'melo_hana_v1';
+/* ═══════════════════════════════════════════════════════════
+   MODEL: STORAGE CONTROLLER
+   All localStorage reads and writes.
+   Schema: { meetings: { [id]: MeetingObject } }
+   MeetingObject: { id, title, time, link, dateKey, notes, createdAt }
+═══════════════════════════════════════════════════════════ */
+const StorageCtrl = (() => {
+  const KEY = 'melo_hana_v2';
 
-  /** Load the full data object, returning a safe default on failure */
+  /** Load entire data object from localStorage */
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
-      return raw ? JSON.parse(raw) : { events: {} };
-    } catch {
-      return { events: {} };
-    }
+      return raw ? JSON.parse(raw) : { meetings: {} };
+    } catch { return { meetings: {} }; }
   }
 
-  /** Persist the full data object */
+  /** Persist entire data object */
   function save(data) {
     try { localStorage.setItem(KEY, JSON.stringify(data)); }
-    catch (e) { console.error('[Storage] save failed:', e); }
+    catch (e) { console.warn('[Storage] write failed:', e); }
   }
 
-  /** Return events array for a given YYYY-MM-DD key */
-  function getForDate(dateKey) {
-    return load().events[dateKey] || [];
+  /** Get a single meeting by id */
+  function getMeeting(id) {
+    return load().meetings[id] || null;
   }
 
-  /** Add a new event to a date; returns the new event with generated id */
-  function addEvent(dateKey, evt) {
+  /** Save (create or overwrite) a meeting object */
+  function saveMeeting(m) {
     const data = load();
-    if (!data.events[dateKey]) data.events[dateKey] = [];
-    evt.id = `e${Date.now()}${Math.random().toString(36).slice(2,5)}`;
-    evt.createdAt = new Date().toISOString();
-    data.events[dateKey].push(evt);
+    data.meetings[m.id] = m;
     save(data);
-    return evt;
-  }
-
-  /** Delete an event by id from a date */
-  function deleteEvent(dateKey, id) {
-    const data = load();
-    if (!data.events[dateKey]) return;
-    data.events[dateKey] = data.events[dateKey].filter(e => e.id !== id);
-    if (!data.events[dateKey].length) delete data.events[dateKey];
-    save(data);
-  }
-
-  /** Update fields on an existing event */
-  function updateEvent(dateKey, id, patch) {
-    const data = load();
-    if (!data.events[dateKey]) return;
-    const idx = data.events[dateKey].findIndex(e => e.id === id);
-    if (idx < 0) return;
-    data.events[dateKey][idx] = { ...data.events[dateKey][idx], ...patch };
-    save(data);
-  }
-
-  /** Return all dates (YYYY-MM-DD) that have at least one event */
-  function datesWithEvents() {
-    const data = load();
-    return Object.keys(data.events).filter(k => data.events[k].length > 0);
   }
 
   /**
-   * Return all events as a flat array, each decorated with dateKey.
-   * Sorted newest date → oldest; within same date, by time.
+   * Create a brand-new meeting and persist it.
+   * Returns the created meeting object with generated id.
    */
-  function allEventsFlat() {
-    const data = load();
-    const list = [];
-    for (const [dk, evts] of Object.entries(data.events)) {
-      evts.forEach(e => list.push({ ...e, dateKey: dk }));
-    }
-    list.sort((a, b) => {
-      const ka = a.dateKey + (a.time || '00:00');
-      const kb = b.dateKey + (b.time || '00:00');
-      return kb.localeCompare(ka);
-    });
-    return list;
+  function createMeeting({ title, time, link, dateKey }) {
+    const id = 'mtg_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    const m = { id, title, time: time||'', link: link||'', dateKey, notes: '', createdAt: new Date().toISOString() };
+    saveMeeting(m);
+    return m;
   }
 
-  return { getForDate, addEvent, deleteEvent, updateEvent, datesWithEvents, allEventsFlat };
+  /** Update specific fields on an existing meeting */
+  function updateMeeting(id, patch) {
+    const data = load();
+    if (!data.meetings[id]) return;
+    data.meetings[id] = { ...data.meetings[id], ...patch };
+    save(data);
+  }
+
+  /** Delete a meeting by id */
+  function deleteMeeting(id) {
+    const data = load();
+    delete data.meetings[id];
+    save(data);
+  }
+
+  /** Get all meetings for a specific date key (YYYY-MM-DD), sorted by time */
+  function getMeetingsForDate(dateKey) {
+    const data = load();
+    return Object.values(data.meetings)
+      .filter(m => m.dateKey === dateKey)
+      .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  }
+
+  /**
+   * Get all meetings as flat array, sorted newest date → oldest.
+   * Within same date, sorted by time.
+   */
+  function getAllMeetings() {
+    const data = load();
+    return Object.values(data.meetings)
+      .sort((a, b) => {
+        const ka = a.dateKey + '|' + (a.time || '00:00');
+        const kb = b.dateKey + '|' + (b.time || '00:00');
+        return kb.localeCompare(ka);
+      });
+  }
+
+  /** Get set of all dateKeys that have at least one meeting */
+  function datesWithMeetings() {
+    const data = load();
+    return new Set(Object.values(data.meetings).map(m => m.dateKey));
+  }
+
+  return { getMeeting, createMeeting, updateMeeting, deleteMeeting,
+           getMeetingsForDate, getAllMeetings, datesWithMeetings };
 })();
 
-/**
- * AppState
- * Single source of truth for the running application state.
- */
-const AppState = {
-  activeTab: 'calendar',
-  cal: {
-    year:  new Date().getFullYear(),
-    month: new Date().getMonth(),
-    selected: null, // 'YYYY-MM-DD'
-  },
-  agenda: { open: false, dateKey: null },
-  noteSheet: { open: false, mode: 'new', dateKey: null, eventId: null, quick: false },
-  search: ''
-};
-
-/* ====================================================
+/* ═══════════════════════════════════════════════════════════
    HELPERS
-==================================================== */
+═══════════════════════════════════════════════════════════ */
 
-/** Escape HTML special characters to prevent XSS */
-const esc = s => String(s||'')
+/** Escape HTML to prevent XSS */
+const esc = s => String(s || '')
   .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-/** Format 'HH:MM' → '12:00 PM' */
+/** Format 'HH:MM' → '2:30 PM' */
 const fmtTime = t => {
   if (!t) return '';
   const [h, m] = t.split(':').map(Number);
   return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${h >= 12 ? 'PM' : 'AM'}`;
 };
 
-const MONTHS = ['January','February','March','April','May','June',
-                'July','August','September','October','November','December'];
+const MONTHS       = ['January','February','March','April','May','June',
+                      'July','August','September','October','November','December'];
 const SHORT_MONTHS = ['Jan','Feb','Mar','Apr','May','Jun',
                       'Jul','Aug','Sep','Oct','Nov','Dec'];
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const DAYS         = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
-/** Build 'YYYY-MM-DD' from year, month (0-based), day */
-const toKey = (y,m,d) =>
-  `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+/** Build 'YYYY-MM-DD' from year, 0-based month, day */
+const toKey  = (y, m, d) =>
+  `${y}-${String(m + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
 
 /** Today's date key */
-const todayKey = () => { const d=new Date(); return toKey(d.getFullYear(),d.getMonth(),d.getDate()); };
+const todayKey = () => { const t = new Date(); return toKey(t.getFullYear(), t.getMonth(), t.getDate()); };
 
-/** 'YYYY-MM-DD' → { year, month (0-based), day } */
-const fromKey = k => { const [y,m,d]=k.split('-').map(Number); return {year:y,month:m-1,day:d}; };
+/** Parse 'YYYY-MM-DD' → { year, month (0-based), day } */
+const fromKey = k => { const [y,m,d] = k.split('-').map(Number); return {year:y, month:m-1, day:d}; };
 
 /** 'YYYY-MM-DD' → 'Monday, January 1' */
 const longDate = k => {
-  const {year,month,day} = fromKey(k);
-  return `${DAYS[new Date(year,month,day).getDay()]}, ${MONTHS[month]} ${day}`;
+  const {year, month, day} = fromKey(k);
+  return `${DAYS[new Date(year, month, day).getDay()]}, ${MONTHS[month]} ${day}`;
 };
 
 /** 'YYYY-MM-DD' → 'Jan 1, 2025' */
 const shortDate = k => {
-  const {year,month,day} = fromKey(k);
+  const {year, month, day} = fromKey(k);
   return `${SHORT_MONTHS[month]} ${day}, ${year}`;
 };
 
-/* ====================================================
-   VIEW: Calendar
-==================================================== */
+/* ═══════════════════════════════════════════════════════════
+   VIEW: CALENDAR
+═══════════════════════════════════════════════════════════ */
 const CalendarView = {
-  /** Render grid for AppState.cal.{year, month} */
-  render() {
-    const { year, month, selected } = AppState.cal;
-    const today = todayKey();
-    const hasEvtSet = new Set(StorageController.datesWithEvents());
 
-    // Header text
+  /** Full re-render of grid and strip */
+  render() {
+    const { year, month, selected } = State.cal;
+    const today    = todayKey();
+    const dotDates = StorageCtrl.datesWithMeetings();
+
+    // Header
     document.getElementById('monthName').textContent = MONTHS[month];
     document.getElementById('yearName').textContent  = year;
 
-    const grid = document.getElementById('calDays');
-    grid.innerHTML = '';
+    // Grid
+    const grid      = document.getElementById('calDays');
+    const firstDow  = new Date(year, month, 1).getDay();
+    const daysInMon = new Date(year, month + 1, 0).getDate();
+    const prevDays  = new Date(year, month, 0).getDate();
+    const total     = Math.ceil((firstDow + daysInMon) / 7) * 7;
+    let html = '';
 
-    const firstDow   = new Date(year, month, 1).getDay();   // 0=Sun
-    const daysInMon  = new Date(year, month+1, 0).getDate();
-    const daysInPrev = new Date(year, month, 0).getDate();
-    const totalCells = Math.ceil((firstDow + daysInMon) / 7) * 7;
-
-    for (let i = 0; i < totalCells; i++) {
-      let day, mon=month, yr=year, isCurrent=true;
-
+    for (let i = 0; i < total; i++) {
+      let day = 0, y = year, m = month, cur = true;
       if (i < firstDow) {
-        day = daysInPrev - firstDow + 1 + i;
-        mon = month - 1; if (mon < 0) { mon = 11; yr = year - 1; }
-        isCurrent = false;
+        day = prevDays - firstDow + 1 + i;
+        m--; if (m < 0) { m = 11; y--; } cur = false;
       } else if (i >= firstDow + daysInMon) {
         day = i - firstDow - daysInMon + 1;
-        mon = month + 1; if (mon > 11) { mon = 0; yr = year + 1; }
-        isCurrent = false;
+        m++; if (m > 11) { m = 0; y++; } cur = false;
       } else {
         day = i - firstDow + 1;
       }
+      const dk   = toKey(y, m, day);
+      const dow  = i % 7;
+      const cls  = ['cal-cell',
+        !cur         ? 'other-month' : '',
+        dow === 0    ? 'sun'         : '',
+        dow === 6    ? 'sat'         : '',
+        dk === today    ? 'today'    : '',
+        dk === selected ? 'selected' : '',
+        dotDates.has(dk) ? 'has-dot' : ''
+      ].filter(Boolean).join(' ');
 
-      const dk = toKey(yr, mon, day);
-      const dow = i % 7;
-
-      const btn = document.createElement('button');
-      btn.className = 'cal-day' +
-        (!isCurrent ? ' other-month' : '') +
-        (dow === 0 ? ' sunday' : '') +
-        (dow === 6 ? ' saturday' : '') +
-        (dk === today    ? ' today'    : '') +
-        (dk === selected ? ' selected' : '') +
-        (hasEvtSet.has(dk) ? ' has-events' : '');
-
-      btn.setAttribute('aria-label',
-        `${longDate(dk)}${hasEvtSet.has(dk) ? ', has events' : ''}`);
-      btn.dataset.date = dk;
-
-      const span = document.createElement('span');
-      span.className = 'day-num';
-      span.textContent = day;
-      btn.appendChild(span);
-
-      btn.addEventListener('click', () => CalendarController.selectDate(dk));
-      grid.appendChild(btn);
+      html += `<button class="${cls}" data-date="${dk}"
+        role="gridcell" aria-label="${longDate(dk)}${dotDates.has(dk) ? ', has meetings' : ''}">
+        <span class="day-num">${day}</span></button>`;
     }
+    grid.innerHTML = html;
 
-    // Refresh agenda strip for selected (or today)
+    // Event delegation for grid taps
+    grid.onclick = e => {
+      const cell = e.target.closest('.cal-cell[data-date]');
+      if (cell && !cell.classList.contains('empty')) {
+        CalCtrl.selectDate(cell.dataset.date);
+      }
+    };
+
+    // Strip for selected date (or today)
     this.renderStrip(selected || today);
   },
 
-  /** Render the mini agenda strip at bottom of calendar view */
+  /** Render the mini agenda strip */
   renderStrip(dateKey) {
     const today = todayKey();
-    const label = dateKey === today ? '✿ Today' : longDate(dateKey);
-    document.getElementById('stripTitle').textContent = label;
+    document.getElementById('stripTitle').textContent =
+      dateKey === today ? '✿ Today' : longDate(dateKey);
 
-    const container = document.getElementById('stripEvents');
-    container.innerHTML = '';
+    const body  = document.getElementById('stripBody');
+    const evts  = StorageCtrl.getMeetingsForDate(dateKey);
 
-    const evts = StorageController.getForDate(dateKey);
-
+    let html = '';
     if (evts.length === 0) {
-      const p = document.createElement('p');
-      p.className = 'strip-empty-msg';
-      p.textContent = 'No meetings scheduled.';
-      container.appendChild(p);
+      html = `<div class="strip-empty">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="7" stroke="var(--text-400)" stroke-width="1.5"/>
+          <path d="M8 5v3.5M8 11h.01" stroke="var(--text-400)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        No meetings scheduled
+      </div>`;
     } else {
-      evts.forEach(evt => {
-        const item = document.createElement('div');
-        item.className = 'strip-event-item';
-        item.innerHTML = `
+      evts.forEach(m => {
+        html += `<div class="strip-item" data-id="${esc(m.id)}" role="button" tabindex="0"
+          aria-label="${esc(m.title)}${m.time ? ', ' + fmtTime(m.time) : ''}">
           <div class="strip-dot"></div>
-          <div class="strip-event-title">${esc(evt.title || 'Untitled')}</div>
-          ${evt.time ? `<div class="strip-event-time">${fmtTime(evt.time)}</div>` : ''}`;
-        item.addEventListener('click', () => AgendaController.open(dateKey));
-        container.appendChild(item);
+          <div class="strip-item-title">${esc(m.title || 'Untitled')}</div>
+          ${m.time ? `<div class="strip-item-time">${fmtTime(m.time)}</div>` : ''}
+        </div>`;
       });
     }
+    body.innerHTML = html;
 
-    // Add meeting button
-    const addBtn = document.createElement('button');
-    addBtn.className = 'add-strip-btn';
-    addBtn.innerHTML = `<svg><use href="#ic-plus"/></svg> Add Meeting`;
-    addBtn.addEventListener('click', () =>
-      NoteSheetController.open({ mode:'new', dateKey }));
-    container.appendChild(addBtn);
+    // Strip item taps → open notepad directly
+    body.querySelectorAll('.strip-item').forEach(el => {
+      el.addEventListener('click', () => NotepadCtrl.open(el.dataset.id));
+    });
+
+    // Strip Add button
+    document.getElementById('stripAddBtn').onclick =
+      () => MeetingFormCtrl.open({ mode:'new', dateKey });
   }
 };
 
-/* ====================================================
-   VIEW: Notes
-==================================================== */
-const NotesView = {
-  /** Render note cards, optionally filtered by search query */
+/* ═══════════════════════════════════════════════════════════
+   VIEW: VAULT
+═══════════════════════════════════════════════════════════ */
+const VaultView = {
+
   render(query = '') {
-    const list = document.getElementById('notesList');
+    const list = document.getElementById('vaultList');
     list.innerHTML = '';
 
-    let evts = StorageController.allEventsFlat();
+    let meetings = StorageCtrl.getAllMeetings();
+    const q = query.trim().toLowerCase();
 
-    if (query.trim()) {
-      const q = query.toLowerCase();
-      evts = evts.filter(e =>
-        (e.title||'').toLowerCase().includes(q) ||
-        (e.notes||'').toLowerCase().includes(q) ||
-        (e.link ||'').toLowerCase().includes(q));
+    if (q) {
+      meetings = meetings.filter(m =>
+        (m.title  || '').toLowerCase().includes(q) ||
+        (m.notes  || '').toLowerCase().includes(q) ||
+        (m.link   || '').toLowerCase().includes(q)
+      );
     }
 
-    if (evts.length === 0) {
-      list.innerHTML = `
-        <div class="empty-state">
-          <svg width="76" height="76" viewBox="0 0 76 76" class="float-anim" aria-hidden="true">
-            <ellipse cx="38" cy="48" rx="22" ry="21" fill="#E0F7FA" opacity="0.75"/>
-            <ellipse cx="23" cy="22" rx="8" ry="13" fill="#E0F7FA" opacity="0.75" stroke="#B2EBF2" stroke-width="1.5"/>
-            <ellipse cx="53" cy="22" rx="8" ry="13" fill="#E0F7FA" opacity="0.75" stroke="#B2EBF2" stroke-width="1.5"/>
-            <ellipse cx="23" cy="22" rx="4"  ry="8"  fill="#FFB3C8" opacity="0.55"/>
-            <ellipse cx="53" cy="22" rx="4"  ry="8"  fill="#FFB3C8" opacity="0.55"/>
-            <circle cx="31" cy="48" r="3.5" fill="#2d2d2d" opacity="0.55"/>
-            <circle cx="45" cy="48" r="3.5" fill="#2d2d2d" opacity="0.55"/>
-            <circle cx="32.5" cy="46.5" r="1.2" fill="white" opacity="0.7"/>
-            <circle cx="46.5" cy="46.5" r="1.2" fill="white" opacity="0.7"/>
-          </svg>
-          <div class="empty-state-title">${query ? 'No results ˙◠˙' : 'All quiet here!'}</div>
-          <div class="empty-state-subtitle">${query
-            ? 'Try a different search term.'
-            : 'Tap a date on the Calendar\nor use Quick Add to create meetings.'}</div>
-        </div>`;
+    if (meetings.length === 0) {
+      list.innerHTML = `<div class="empty-state">
+        <svg width="88" height="88" viewBox="0 0 100 115" class="float-anim" aria-hidden="true">
+          <ellipse cx="27" cy="26" rx="8"  ry="17" fill="#FFCC80" opacity="0.8"/>
+          <ellipse cx="27" cy="26" rx="4.5" ry="11" fill="#FFAA40" opacity="0.8"/>
+          <ellipse cx="73" cy="26" rx="8"  ry="17" fill="#B3E5FC" opacity="0.8"/>
+          <ellipse cx="73" cy="26" rx="4.5" ry="11" fill="#81D4FA" opacity="0.8"/>
+          <ellipse cx="50" cy="82" rx="30"  ry="26" fill="#87CEEB" opacity="0.7"/>
+          <ellipse cx="50" cy="72" rx="28"  ry="26" fill="white"   opacity="0.8"/>
+          <ellipse cx="40" cy="70" rx="4"   ry="4.5" fill="#1a0a1a" opacity="0.6"/>
+          <ellipse cx="60" cy="70" rx="4"   ry="4.5" fill="#1a0a1a" opacity="0.6"/>
+          <ellipse cx="50" cy="79" rx="2.5" ry="1.8" fill="#FFB3C8" opacity="0.7"/>
+          <ellipse cx="36" cy="77" rx="5"   ry="2.8" fill="rgba(255,182,193,0.4)"/>
+          <ellipse cx="64" cy="77" rx="5"   ry="2.8" fill="rgba(255,182,193,0.4)"/>
+        </svg>
+        <div class="empty-state-title">${q ? 'Nothing found ˙◡˙' : 'Vault is empty!'}</div>
+        <div class="empty-state-sub">${q
+          ? 'Try different keywords.'
+          : 'Add your first meeting from the Calendar<br>or Quick Add tab ✿'}</div>
+      </div>`;
       return;
     }
 
-    // Group by date with section headers
-    let lastDateKey = null;
+    // Group by date key
+    let lastKey = null;
     const today = todayKey();
 
-    evts.forEach(evt => {
-      if (evt.dateKey !== lastDateKey) {
-        lastDateKey = evt.dateKey;
+    meetings.forEach(m => {
+      // Date group header
+      if (m.dateKey !== lastKey) {
+        lastKey = m.dateKey;
         const lbl = document.createElement('div');
-        lbl.className = 'date-group-label';
-        lbl.textContent = evt.dateKey === today ? '✿ Today' : shortDate(evt.dateKey);
+        lbl.className = 'date-group-lbl';
+        lbl.textContent = m.dateKey === today ? '✿ Today' : shortDate(m.dateKey);
         list.appendChild(lbl);
       }
 
+      // Note card
       const card = document.createElement('div');
-      card.className = 'note-card pop-in';
-
-      const linkHtml = evt.link
-        ? `<a class="note-card-link" href="${esc(evt.link)}" target="_blank" rel="noopener noreferrer">
-             <svg><use href="#ic-ext"/></svg>Join Meeting
-           </a>` : '';
+      card.className = 'vault-card pop-in';
+      const preview   = (m.notes || '').trim();
+      const timeLabel = fmtTime(m.time);
 
       card.innerHTML = `
-        <div class="note-card-header">
-          <div class="note-card-title">${esc(evt.title || 'Untitled Meeting')}</div>
-          <div class="note-card-date">${fmtTime(evt.time)}</div>
+        <div class="vault-card-head">
+          <div class="vault-card-title">${esc(m.title || 'Untitled Meeting')}</div>
+          ${timeLabel ? `<div class="vault-card-time">${timeLabel}</div>` : ''}
         </div>
-        ${evt.notes ? `<div class="note-card-preview">${esc(evt.notes)}</div>` : ''}
-        ${linkHtml}`;
+        ${preview ? `<div class="vault-card-preview">${esc(preview)}</div>` : ''}
+        <div class="vault-card-meta">
+          <span class="vault-tag">${esc(shortDate(m.dateKey))}</span>
+          ${m.link ? `<span class="vault-tag vault-link-tag">Has link</span>` : ''}
+          ${preview ? `<span class="vault-tag">${preview.length} chars</span>` : '<span class="vault-tag" style="color:var(--text-400)">No notes yet</span>'}
+        </div>`;
 
-      card.addEventListener('click', e => {
-        if (e.target.closest('a')) return; // let link through
-        NoteSheetController.open({ mode:'edit', dateKey: evt.dateKey, eventId: evt.id });
-      });
+      card.addEventListener('click', () => NotepadCtrl.open(m.id));
       list.appendChild(card);
     });
   }
 };
 
-/* ====================================================
-   VIEW: Quick Add
-==================================================== */
+/* ═══════════════════════════════════════════════════════════
+   VIEW: QUICK
+═══════════════════════════════════════════════════════════ */
 const QuickView = {
-  renderRecent() {
+  render() {
     const container = document.getElementById('quickRecent');
-    const recents = StorageController.allEventsFlat().slice(0, 4);
+    const recent = StorageCtrl.getAllMeetings().slice(0, 5);
     container.innerHTML = '';
-    if (!recents.length) return;
+
+    if (!recent.length) return;
 
     const lbl = document.createElement('div');
-    lbl.className = 'quick-recent-label';
+    lbl.className = 'quick-recent-lbl';
     lbl.textContent = 'Recent Meetings';
     container.appendChild(lbl);
 
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px';
+    wrap.className = 'quick-cards';
 
-    recents.forEach(evt => {
+    recent.forEach(m => {
       const card = document.createElement('div');
-      card.className = 'note-card pop-in';
+      card.className = 'vault-card pop-in';
+      const preview = (m.notes || '').trim();
       card.innerHTML = `
-        <div class="note-card-header">
-          <div class="note-card-title">${esc(evt.title||'Untitled')}</div>
-          <div class="note-card-date">${shortDate(evt.dateKey)}</div>
+        <div class="vault-card-head">
+          <div class="vault-card-title">${esc(m.title || 'Untitled')}</div>
+          ${m.time ? `<div class="vault-card-time">${fmtTime(m.time)}</div>` : ''}
         </div>
-        ${evt.notes ? `<div class="note-card-preview">${esc(evt.notes)}</div>` : ''}`;
-      card.addEventListener('click', () =>
-        NoteSheetController.open({ mode:'edit', dateKey: evt.dateKey, eventId: evt.id }));
+        ${preview ? `<div class="vault-card-preview" style="-webkit-line-clamp:2">${esc(preview)}</div>` : ''}
+        <div class="vault-card-meta"><span class="vault-tag">${shortDate(m.dateKey)}</span></div>`;
+      card.addEventListener('click', () => NotepadCtrl.open(m.id));
       wrap.appendChild(card);
     });
 
@@ -1510,400 +1594,576 @@ const QuickView = {
   }
 };
 
-/* ====================================================
-   CONTROLLER: Tab Navigation
-==================================================== */
-const TabController = {
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: TAB NAVIGATION
+═══════════════════════════════════════════════════════════ */
+const TabCtrl = {
   switchTo(tabName) {
-    AppState.activeTab = tabName;
+    State.activeTab = tabName;
 
-    // Toggle view visibility
+    // Swap views
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     const view = document.getElementById(`view-${tabName}`);
     if (view) { view.classList.add('active'); view.scrollTop = 0; }
 
-    // Update mobile tabs
+    // Sync tab bar
     document.querySelectorAll('.tab-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.tab === tabName));
 
-    // Update desktop sidebar
+    // Sync sidebar
     document.querySelectorAll('.sb-btn').forEach(b =>
       b.classList.toggle('active', b.dataset.tab === tabName));
 
-    // Render content
-    this.refresh(tabName);
+    // Render the active view
+    this._renderTab(tabName);
   },
 
-  refresh(tabName) {
-    if (tabName === 'calendar') CalendarView.render();
-    else if (tabName === 'notes') NotesView.render(AppState.search);
-    else if (tabName === 'quick') QuickView.renderRecent();
+  _renderTab(name) {
+    if (name === 'calendar') CalendarView.render();
+    else if (name === 'vault')    VaultView.render(State.search);
+    else if (name === 'quick')    QuickView.render();
   },
 
+  /** Refresh all tabs (call after data mutations) */
   refreshAll() {
     CalendarView.render();
-    NotesView.render(AppState.search);
-    QuickView.renderRecent();
+    if (State.activeTab === 'vault')  VaultView.render(State.search);
+    if (State.activeTab === 'quick')  QuickView.render();
   }
 };
 
-/* ====================================================
-   CONTROLLER: Calendar
-==================================================== */
-const CalendarController = {
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: CALENDAR
+═══════════════════════════════════════════════════════════ */
+const CalCtrl = {
   prevMonth() {
-    let { year, month } = AppState.cal;
+    let { year, month } = State.cal;
     month--; if (month < 0) { month = 11; year--; }
-    AppState.cal.year = year; AppState.cal.month = month;
+    State.cal.year = year; State.cal.month = month;
     CalendarView.render();
   },
   nextMonth() {
-    let { year, month } = AppState.cal;
+    let { year, month } = State.cal;
     month++; if (month > 11) { month = 0; year++; }
-    AppState.cal.year = year; AppState.cal.month = month;
+    State.cal.year = year; State.cal.month = month;
     CalendarView.render();
   },
   selectDate(dateKey) {
-    AppState.cal.selected = dateKey;
-    CalendarView.render(); // re-render to highlight
-
-    // On mobile → open full agenda sheet; on desktop → update strip
+    State.cal.selected = dateKey;
+    // On mobile, open agenda sheet; on desktop, just update strip
     if (window.innerWidth < 768) {
-      AgendaController.open(dateKey);
+      AgendaCtrl.open(dateKey);
     } else {
-      CalendarView.renderStrip(dateKey);
+      CalendarView.render(); // re-highlight selected cell + strip
     }
   }
 };
 
-/* ====================================================
-   CONTROLLER: Agenda Sheet
-==================================================== */
-const AgendaController = {
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: AGENDA SHEET
+═══════════════════════════════════════════════════════════ */
+const AgendaCtrl = {
   open(dateKey) {
-    AppState.agenda = { open: true, dateKey };
+    State.agenda = { open: true, dateKey };
     this._render(dateKey);
-    document.getElementById('overlay').classList.add('active');
-    document.getElementById('agendaSheet').classList.add('active');
+    document.getElementById('overlay').classList.add('on');
+    document.getElementById('agendaSheet').classList.add('on');
   },
 
   close() {
-    AppState.agenda.open = false;
-    document.getElementById('overlay').classList.remove('active');
-    document.getElementById('agendaSheet').classList.remove('active');
+    State.agenda.open = false;
+    document.getElementById('overlay').classList.remove('on');
+    document.getElementById('agendaSheet').classList.remove('on');
   },
 
   _render(dateKey) {
     const today = todayKey();
     document.getElementById('agendaTitle').textContent =
-      dateKey === today ? '✿ Today\'s Meetings' : 'Meetings';
-    document.getElementById('agendaDate').textContent = longDate(dateKey);
+      dateKey === today ? '✿ Today' : 'Meetings';
+    document.getElementById('agendaDateSub').textContent = longDate(dateKey);
 
-    const body    = document.getElementById('agendaBody');
-    const footer  = document.getElementById('agendaFooter');
-    const evts    = StorageController.getForDate(dateKey);
+    const body   = document.getElementById('agendaBody');
+    const foot   = document.getElementById('agendaFoot');
+    const meetings = StorageCtrl.getMeetingsForDate(dateKey);
 
-    body.innerHTML = '';
-
-    // Event list
-    if (evts.length === 0) {
-      body.innerHTML = `
-        <div class="empty-state" style="padding:28px 0">
-          <svg width="58" height="58" viewBox="0 0 58 58" class="float-anim" aria-hidden="true">
-            <ellipse cx="29" cy="36" rx="17" ry="16" fill="#FFD1DC" opacity="0.7"/>
-            <path d="M12 33 Q12 20 29 20 Q46 20 46 33" fill="#FF8FAB" opacity="0.7"/>
-            <ellipse cx="18" cy="22" rx="6" ry="7.5" fill="#FF8FAB" opacity="0.7"/>
-            <ellipse cx="40" cy="22" rx="6" ry="7.5" fill="#FF8FAB" opacity="0.7"/>
-            <circle cx="23" cy="36" r="2.8" fill="#2d2d2d" opacity="0.45"/>
-            <circle cx="35" cy="36" r="2.8" fill="#2d2d2d" opacity="0.45"/>
-            <ellipse cx="29" cy="41" rx="2.2" ry="1.5" fill="#FF6B9D" opacity="0.45"/>
-          </svg>
-          <div style="font-size:14px;font-weight:700;color:var(--text-secondary)">Nothing scheduled yet!</div>
-          <div style="font-size:13px;color:var(--text-muted)">Add a meeting below ✿</div>
-        </div>`;
+    // Meeting list
+    if (meetings.length === 0) {
+      body.innerHTML = `<div class="empty-state" style="padding:28px 0">
+        <svg width="64" height="64" viewBox="0 0 100 115" class="float-anim" aria-hidden="true">
+          <ellipse cx="28" cy="26" rx="8"   ry="18" fill="#FFB6C1" opacity="0.7"/>
+          <ellipse cx="28" cy="26" rx="5"   ry="12" fill="#FFDBEA" opacity="0.7"/>
+          <path d="M68 18 Q82 9 88 24 Q91 36 78 50 Q72 56 67 52 Q60 47 63 38 Q66 28 68 18Z"
+            fill="#FFB6C1" opacity="0.7"/>
+          <ellipse cx="50" cy="75" rx="30"  ry="28" fill="#FFD1DC" opacity="0.6"/>
+          <ellipse cx="50" cy="78" rx="26"  ry="24" fill="#FFFAFA" opacity="0.75"/>
+          <ellipse cx="41" cy="76" rx="4"   ry="4.5" fill="#1a0a1a" opacity="0.5"/>
+          <ellipse cx="59" cy="76" rx="4"   ry="4.5" fill="#1a0a1a" opacity="0.5"/>
+          <ellipse cx="50" cy="84" rx="2.5" ry="1.8" fill="#FF6B9D" opacity="0.5"/>
+        </svg>
+        <div style="font-size:15px;font-weight:800;color:var(--text-600)">Nothing here yet!</div>
+        <div style="font-size:13px;color:var(--text-400)">Add your first meeting below ✿</div>
+      </div>`;
     } else {
-      evts.forEach(evt => {
-        const item = document.createElement('div');
-        item.className = 'evt-item';
-
-        const linkHtml = evt.link
-          ? `<a class="evt-link" href="${esc(evt.link)}" target="_blank" rel="noopener noreferrer">
-               <svg><use href="#ic-ext"/></svg>Join Meeting
-             </a>` : '';
-
-        item.innerHTML = `
-          <div class="evt-dot"></div>
-          <div class="evt-body">
-            <div class="evt-title">${esc(evt.title||'Untitled')}</div>
-            ${evt.time  ? `<div class="evt-time">${fmtTime(evt.time)}</div>` : ''}
-            ${evt.notes ? `<div class="evt-notes">${esc(evt.notes)}</div>` : ''}
-            ${linkHtml}
+      let html = '';
+      meetings.forEach(m => {
+        html += `<div class="agenda-evt">
+          <div class="agenda-evt-dot"></div>
+          <div class="agenda-evt-body" data-id="${esc(m.id)}" role="button" tabindex="0"
+            aria-label="Open notes for ${esc(m.title)}">
+            <div class="agenda-evt-title">${esc(m.title || 'Untitled')}</div>
+            ${m.time  ? `<div class="agenda-evt-time">${fmtTime(m.time)}</div>` : ''}
+            ${m.notes ? `<div class="agenda-evt-prev">${esc(m.notes)}</div>` : ''}
+            ${m.link  ? `<a class="agenda-evt-link" href="${esc(m.link)}" target="_blank" rel="noopener">
+              <svg width="11" height="11" stroke-width="2.5" fill="none"><use href="#ic-link"/></svg>Join
+            </a>` : ''}
           </div>
-          <button class="evt-del" aria-label="Delete ${esc(evt.title)}">
-            <svg><use href="#ic-trash"/></svg>
-          </button>`;
+          <button class="agenda-del" data-id="${esc(m.id)}" aria-label="Delete ${esc(m.title)}">
+            <svg width="13" height="13" stroke-width="2.5" fill="none"><use href="#ic-trash"/></svg>
+          </button>
+        </div>`;
+      });
+      body.innerHTML = html;
 
-        // Tap body → edit
-        item.querySelector('.evt-body').addEventListener('click', () => {
+      // Tap body → open notepad
+      body.querySelectorAll('.agenda-evt-body').forEach(el => {
+        el.addEventListener('click', () => {
           this.close();
-          NoteSheetController.open({ mode:'edit', dateKey, eventId: evt.id });
+          NotepadCtrl.open(el.dataset.id);
         });
-        // Delete
-        item.querySelector('.evt-del').addEventListener('click', e => {
+      });
+      // Delete buttons
+      body.querySelectorAll('.agenda-del').forEach(btn => {
+        btn.addEventListener('click', e => {
           e.stopPropagation();
-          StorageController.deleteEvent(dateKey, evt.id);
+          StorageCtrl.deleteMeeting(btn.dataset.id);
           this._render(dateKey);
-          TabController.refreshAll();
+          TabCtrl.refreshAll();
         });
-
-        body.appendChild(item);
       });
     }
 
-    // Inline add form (hidden by default)
-    const form = document.createElement('div');
-    form.className = 'inline-form';
-    form.id = 'agendaInlineForm';
-    form.innerHTML = `
-      <div class="form-group">
-        <label class="form-label">Title</label>
-        <input type="text" class="form-input" id="ai_title" placeholder="Meeting title" autocomplete="off">
-      </div>
-      <div class="time-row">
-        <div class="form-group">
-          <label class="form-label">Time</label>
-          <input type="time" class="form-input" id="ai_time">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Link</label>
-          <input type="url" class="form-input" id="ai_link" placeholder="https://…" autocomplete="off">
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Notes</label>
-        <textarea class="form-textarea" id="ai_notes" rows="3" style="min-height:78px"
-          placeholder="Quick summary…"></textarea>
-      </div>
-      <button class="btn-primary" id="ai_save" style="margin-top:2px">Save Meeting ✿</button>`;
-    body.appendChild(form);
-
-    // Wire save in inline form
-    form.querySelector('#ai_save').addEventListener('click', () => {
-      const title = document.getElementById('ai_title').value.trim();
-      if (!title) {
-        const inp = document.getElementById('ai_title');
-        inp.classList.add('error'); inp.focus();
-        setTimeout(() => inp.classList.remove('error'), 2200);
-        return;
-      }
-      StorageController.addEvent(dateKey, {
-        title,
-        time:  document.getElementById('ai_time').value,
-        link:  document.getElementById('ai_link').value.trim(),
-        notes: document.getElementById('ai_notes').value.trim()
-      });
-      this._render(dateKey);
-      TabController.refreshAll();
+    // Footer: Add Meeting button
+    foot.innerHTML = '';
+    const addBtn = document.createElement('button');
+    addBtn.className = 'btn-primary';
+    addBtn.textContent = '+ Add Meeting';
+    addBtn.addEventListener('click', () => {
+      this.close();
+      MeetingFormCtrl.open({ mode: 'new', dateKey });
     });
-
-    // Footer: toggle add form
-    footer.innerHTML = '';
-    const toggleBtn = document.createElement('button');
-    toggleBtn.className = 'add-strip-btn';
-    toggleBtn.innerHTML = `<svg><use href="#ic-plus"/></svg> Add Meeting`;
-    toggleBtn.addEventListener('click', () => {
-      const f = document.getElementById('agendaInlineForm');
-      f.classList.toggle('show');
-      if (f.classList.contains('show')) {
-        setTimeout(() => document.getElementById('ai_title')?.focus(), 280);
-        f.scrollIntoView({ behavior:'smooth', block:'nearest' });
-      }
-    });
-    footer.appendChild(toggleBtn);
+    foot.appendChild(addBtn);
   }
 };
 
-/* ====================================================
-   CONTROLLER: Note Sheet (new / edit)
-==================================================== */
-const NoteSheetController = {
-  open({ mode='new', dateKey=null, eventId=null, quick=false }) {
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: MEETING FORM SHEET
+   After save → immediately opens full-screen Notepad
+═══════════════════════════════════════════════════════════ */
+const MeetingFormCtrl = {
+  open({ mode = 'new', dateKey = null, meetingId = null }) {
     if (!dateKey) dateKey = todayKey();
-    AppState.noteSheet = { open:true, mode, dateKey, eventId, quick };
+    State.mf = { open: true, mode, dateKey, meetingId };
 
-    // Reset form
-    ['fTitle','fLink','fNotes'].forEach(id => document.getElementById(id).value = '');
-    document.getElementById('fTime').value = '';
+    // Reset + populate form fields
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fTime').value  = '';
+    document.getElementById('fLink').value  = '';
+    document.getElementById('fTitle').classList.remove('err');
 
-    const titleEl = document.getElementById('noteSheetTitle');
-    const dateEl  = document.getElementById('noteSheetDate');
-    const btnsEl  = document.getElementById('noteSheetBtns');
+    const titleEl = document.getElementById('mfTitle');
+    const subEl   = document.getElementById('mfDateSub');
+    const btnsEl  = document.getElementById('mfBtns');
 
-    dateEl.textContent = longDate(dateKey);
+    subEl.textContent = longDate(dateKey);
 
-    if (mode === 'edit' && eventId) {
-      // Load existing event data into form
-      const evt = StorageController.getForDate(dateKey).find(e => e.id === eventId);
-      if (evt) {
-        document.getElementById('fTitle').value = evt.title || '';
-        document.getElementById('fTime').value  = evt.time  || '';
-        document.getElementById('fLink').value  = evt.link  || '';
-        document.getElementById('fNotes').value = evt.notes || '';
+    if (mode === 'edit' && meetingId) {
+      const m = StorageCtrl.getMeeting(meetingId);
+      if (m) {
+        document.getElementById('fTitle').value = m.title || '';
+        document.getElementById('fTime').value  = m.time  || '';
+        document.getElementById('fLink').value  = m.link  || '';
       }
       titleEl.textContent = '✏️ Edit Meeting';
+    } else if (mode === 'quick') {
+      titleEl.textContent = '⚡ Meeting Now';
+      // Pre-fill current time for instant capture
+      const now = new Date();
+      document.getElementById('fTime').value =
+        `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     } else {
-      titleEl.textContent = quick ? '⚡ Meeting Now' : '✿ New Meeting';
-      if (quick) {
-        // Pre-fill current time for instant capture
-        const n = new Date();
-        document.getElementById('fTime').value =
-          `${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;
-      }
+      titleEl.textContent = '✿ New Meeting';
     }
 
-    // Action buttons
+    // Buttons
     btnsEl.innerHTML = '';
     if (mode === 'edit') {
       const del = document.createElement('button');
       del.className = 'btn-danger';
       del.textContent = 'Delete';
       del.addEventListener('click', () => {
-        StorageController.deleteEvent(dateKey, eventId);
+        StorageCtrl.deleteMeeting(meetingId);
         this.close();
-        TabController.refreshAll();
+        TabCtrl.refreshAll();
       });
       btnsEl.appendChild(del);
     }
-    const save = document.createElement('button');
-    save.className = 'btn-primary';
-    save.textContent = mode === 'edit' ? 'Save Changes' : 'Save Meeting ✿';
-    save.addEventListener('click', () => this.save());
-    btnsEl.appendChild(save);
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'btn-primary';
+    saveBtn.textContent = mode === 'edit' ? 'Save Changes' : 'Save & Open Notes ✿';
+    saveBtn.addEventListener('click', () => this.save());
+    btnsEl.appendChild(saveBtn);
 
-    document.getElementById('overlay').classList.add('active');
-    document.getElementById('noteSheet').classList.add('active');
-    setTimeout(() => document.getElementById('fTitle').focus(), 360);
+    // Show sheet
+    document.getElementById('overlay').classList.add('on');
+    document.getElementById('meetingSheet').classList.add('on');
+    setTimeout(() => document.getElementById('fTitle').focus(), 380);
   },
 
   save() {
-    const { mode, dateKey, eventId } = AppState.noteSheet;
+    const { mode, dateKey, meetingId } = State.mf;
     const title = document.getElementById('fTitle').value.trim();
+
     if (!title) {
       const inp = document.getElementById('fTitle');
-      inp.classList.add('error'); inp.focus();
-      setTimeout(() => inp.classList.remove('error'), 2200);
+      inp.classList.add('err'); inp.focus();
+      setTimeout(() => inp.classList.remove('err'), 2400);
       return;
     }
+
     const patch = {
       title,
-      time:  document.getElementById('fTime').value,
-      link:  document.getElementById('fLink').value.trim(),
-      notes: document.getElementById('fNotes').value.trim()
+      time: document.getElementById('fTime').value,
+      link: document.getElementById('fLink').value.trim()
     };
-    if (mode === 'edit' && eventId) {
-      StorageController.updateEvent(dateKey, eventId, patch);
+
+    let targetId = meetingId;
+
+    if (mode === 'edit' && meetingId) {
+      StorageCtrl.updateMeeting(meetingId, patch);
     } else {
-      StorageController.addEvent(dateKey, patch);
+      // CREATE new meeting → then open notepad
+      const created = StorageCtrl.createMeeting({ ...patch, dateKey });
+      targetId = created.id;
     }
+
     this.close();
-    TabController.refreshAll();
+    TabCtrl.refreshAll();
+
+    // ── KEY TRANSITION: immediately open the notepad ──
+    // Small delay so the sheet slide-out animation plays first
+    setTimeout(() => NotepadCtrl.open(targetId), 120);
   },
 
   close() {
-    AppState.noteSheet.open = false;
-    document.getElementById('overlay').classList.remove('active');
-    document.getElementById('noteSheet').classList.remove('active');
+    State.mf.open = false;
+    document.getElementById('overlay').classList.remove('on');
+    document.getElementById('meetingSheet').classList.remove('on');
     document.activeElement?.blur();
   }
 };
 
-/* ====================================================
-   CONTROLLER: App Bootstrap & Event Wiring
-==================================================== */
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: NOTEPAD (Full-screen Writing Mode)
+   Auto-saves every keystroke to localStorage.
+═══════════════════════════════════════════════════════════ */
+const NotepadCtrl = {
+  _saveTimer:  null,
+  _meetingId:  null,
+
+  /** Open the notepad for a given meeting id */
+  open(meetingId) {
+    const m = StorageCtrl.getMeeting(meetingId);
+    if (!m) { console.warn('[Notepad] meeting not found:', meetingId); return; }
+
+    this._meetingId = meetingId;
+    State.notepad = { open: true, meetingId };
+
+    // Populate header
+    document.getElementById('npMeetingTitle').textContent = m.title || 'Untitled Meeting';
+    document.getElementById('npDateLine').textContent =
+      `${longDate(m.dateKey)}${m.time ? '  ·  ' + fmtTime(m.time) : ''}`;
+
+    // Populate textarea
+    const ta = document.getElementById('notepadTextarea');
+    ta.value = m.notes || '';
+
+    // Save badge: show "Saved"
+    this._setSaveBadge('saved');
+
+    // Open the notepad panel
+    document.getElementById('notepad').classList.add('on');
+
+    // Focus textarea after animation
+    setTimeout(() => {
+      ta.focus();
+      // Place cursor at end
+      ta.selectionStart = ta.selectionEnd = ta.value.length;
+    }, 380);
+
+    // Prevent body scroll when notepad is open
+    document.body.style.overflow = 'hidden';
+  },
+
+  /** Close the notepad and return to calendar */
+  close() {
+    // Flush any pending save
+    if (this._saveTimer) {
+      clearTimeout(this._saveTimer);
+      this._flush();
+    }
+    this._meetingId = null;
+    State.notepad   = { open: false, meetingId: null };
+    document.getElementById('notepad').classList.remove('on');
+    document.getElementById('notepadTextarea').blur();
+    document.body.style.overflow = '';
+    TabCtrl.refreshAll();
+  },
+
+  /**
+   * Handle textarea input — debounced auto-save.
+   * Saves immediately to localStorage every 600ms of inactivity.
+   */
+  onInput(text) {
+    this._setSaveBadge('saving');
+    if (this._saveTimer) clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => this._flush(), 600);
+  },
+
+  /** Write current textarea content to storage */
+  _flush() {
+    if (!this._meetingId) return;
+    const text = document.getElementById('notepadTextarea').value;
+    StorageCtrl.updateMeeting(this._meetingId, { notes: text });
+    this._setSaveBadge('saved');
+    this._saveTimer = null;
+  },
+
+  /** Update the auto-save indicator badge */
+  _setSaveBadge(state) {
+    const badge = document.getElementById('npSaveBadge');
+    const label = document.getElementById('npSaveLabel');
+    if (state === 'saving') {
+      badge.classList.add('saving');
+      label.textContent = 'Saving…';
+    } else {
+      badge.classList.remove('saving');
+      label.textContent = 'Saved';
+    }
+  },
+
+  /**
+   * Adjust the textarea/scroll area height when the iOS keyboard
+   * appears or disappears using the Visual Viewport API.
+   */
+  handleViewportResize() {
+    if (!State.notepad.open) return;
+    const vvh    = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const topbar = document.getElementById('notepadTopbar');
+    const scroll = document.getElementById('npScroll');
+    const topH   = topbar ? topbar.offsetHeight : 64;
+    // npScroll gets the remaining viewport height
+    scroll.style.height = `${vvh - topH}px`;
+  },
+
+  /** Scroll textarea so caret stays visible above keyboard */
+  scrollCaretIntoView() {
+    const ta = document.getElementById('notepadTextarea');
+    if (!ta) return;
+    const lineH = parseInt(getComputedStyle(ta).lineHeight) || 28;
+    const lines = ta.value.substr(0, ta.selectionStart).split('\n').length;
+    const caretY = lines * lineH;
+    const scroll = document.getElementById('npScroll');
+    if (caretY > scroll.scrollTop + scroll.clientHeight - 60) {
+      scroll.scrollTop = caretY - scroll.clientHeight + 80;
+    }
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: FLOATING PARTICLES
+   Injects animated SVG star and sparkle elements into the
+   particle layer for the dreamy maximalist background effect.
+═══════════════════════════════════════════════════════════ */
+const ParticleCtrl = {
+  SHAPES: [
+    // 4-point star
+    (s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 1L12 8.5L19 10L12 11.5L10 19L8 11.5L1 10L8 8.5Z" fill="${c}"/>
+    </svg>`,
+    // Sparkle cross
+    (s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 1v5.5M10 13.5V19M1 10h5.5M13.5 10H19
+               M3.5 3.5l3.9 3.9M12.6 12.6l3.9 3.9
+               M16.5 3.5l-3.9 3.9M7.4 12.6l-3.9 3.9"
+        stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`,
+    // Small circle
+    (s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 10 10" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="5" cy="5" r="4.5" fill="none" stroke="${c}" stroke-width="1.5"/>
+    </svg>`,
+    // Diamond
+    (s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg">
+      <path d="M7 1L13 7L7 13L1 7Z" fill="${c}"/>
+    </svg>`,
+    // Heart
+    (s, c) => `<svg width="${s}" height="${s}" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 17S2 12 2 6.5C2 4 4 2 6.5 2 8.2 2 9.7 3 10 4 10.3 3 11.8 2 13.5 2 16 2 18 4 18 6.5 18 12 10 17 10 17Z" fill="${c}"/>
+    </svg>`
+  ],
+  COLORS: [
+    '#FFD1DC', '#FFB6C1', '#E0BBE4', '#C8A2C8', '#B3E5FC',
+    '#81D4FA', '#FFE066', '#F8BBD9', '#CCCCFF', '#D4AAFF'
+  ],
+
+  init() {
+    const container = document.getElementById('particles');
+    const count = Math.min(30, Math.floor(window.innerWidth / 14));
+
+    for (let i = 0; i < count; i++) {
+      this._addParticle(container, i);
+    }
+  },
+
+  _addParticle(container, i) {
+    const div     = document.createElement('div');
+    div.className = 'particle';
+    const size    = 8 + Math.random() * 16;
+    const color   = this.COLORS[Math.floor(Math.random() * this.COLORS.length)];
+    const shape   = this.SHAPES[Math.floor(Math.random() * this.SHAPES.length)];
+    const dur     = 12 + Math.random() * 18;
+    const delay   = Math.random() * -20;
+    const left    = Math.random() * 100;
+    const drift   = (Math.random() - 0.5) * 60;
+
+    div.style.cssText = `
+      left: ${left}%;
+      width: ${size}px; height: ${size}px;
+      animation-duration: ${dur}s;
+      animation-delay: ${delay}s;
+      opacity: ${0.3 + Math.random() * 0.5};
+      filter: blur(${Math.random() > 0.7 ? 0.8 : 0}px);
+    `;
+    div.innerHTML = shape(size, color);
+
+    // Additional horizontal drift
+    div.animate([
+      { transform: `translateX(0px)` },
+      { transform: `translateX(${drift}px)` },
+      { transform: `translateX(0px)` }
+    ], {
+      duration: (6 + Math.random() * 10) * 1000,
+      iterations: Infinity,
+      easing: 'ease-in-out',
+      delay: Math.random() * -8000
+    });
+
+    container.appendChild(div);
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLER: APP BOOTSTRAP
+   Wires up all event listeners and starts the app.
+═══════════════════════════════════════════════════════════ */
 const App = {
   init() {
     this._wireTabs();
     this._wireSidebar();
     this._wireCalNav();
     this._wireSheets();
+    this._wireNotepad();
     this._wireSearch();
     this._wireFAB();
-    this._wireKeyboard();
-    // Kick off initial render
-    TabController.switchTo('calendar');
+    this._wireViewport();
+    ParticleCtrl.init();
+    TabCtrl.switchTo('calendar');
   },
 
-  /** Bind bottom tab bar (mobile) */
+  /** Bottom tab bar (mobile) */
   _wireTabs() {
     document.querySelectorAll('.tab-btn').forEach(btn =>
-      btn.addEventListener('click', () => TabController.switchTo(btn.dataset.tab)));
+      btn.addEventListener('click', () => TabCtrl.switchTo(btn.dataset.tab)));
   },
 
-  /** Bind desktop sidebar nav buttons */
+  /** Desktop sidebar buttons */
   _wireSidebar() {
     document.querySelectorAll('.sb-btn').forEach(btn =>
-      btn.addEventListener('click', () => TabController.switchTo(btn.dataset.tab)));
+      btn.addEventListener('click', () => TabCtrl.switchTo(btn.dataset.tab)));
   },
 
-  /** Bind calendar prev/next month */
+  /** Calendar prev / next month */
   _wireCalNav() {
-    document.getElementById('prevMonthBtn').addEventListener('click', () => CalendarController.prevMonth());
-    document.getElementById('nextMonthBtn').addEventListener('click', () => CalendarController.nextMonth());
+    document.getElementById('prevMonthBtn').addEventListener('click', () => CalCtrl.prevMonth());
+    document.getElementById('nextMonthBtn').addEventListener('click', () => CalCtrl.nextMonth());
   },
 
-  /** Bind all sheet close buttons and overlay tap */
+  /** All sheet close buttons + overlay tap */
   _wireSheets() {
-    document.getElementById('closeAgenda').addEventListener('click', () => AgendaController.close());
-    document.getElementById('closeNote').addEventListener('click',   () => NoteSheetController.close());
+    document.getElementById('closeAgendaBtn').addEventListener('click',  () => AgendaCtrl.close());
+    document.getElementById('closeMeetingBtn').addEventListener('click', () => MeetingFormCtrl.close());
+
     document.getElementById('overlay').addEventListener('click', () => {
-      if (AppState.noteSheet.open) NoteSheetController.close();
-      else if (AppState.agenda.open) AgendaController.close();
+      if (State.mf.open)     MeetingFormCtrl.close();
+      else if (State.agenda.open) AgendaCtrl.close();
+    });
+
+    // Escape key (desktop)
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (State.notepad.open)  NotepadCtrl.close();
+      else if (State.mf.open)  MeetingFormCtrl.close();
+      else if (State.agenda.open) AgendaCtrl.close();
     });
   },
 
-  /** Bind notes search input */
+  /** Notepad back button + textarea auto-save */
+  _wireNotepad() {
+    document.getElementById('npBackBtn').addEventListener('click', () => NotepadCtrl.close());
+
+    const ta = document.getElementById('notepadTextarea');
+    ta.addEventListener('input', () => {
+      NotepadCtrl.onInput(ta.value);
+      NotepadCtrl.scrollCaretIntoView();
+    });
+
+    // Prevent pinch-to-zoom inside notepad
+    ta.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); },
+      { passive: false });
+  },
+
+  /** Vault search bar */
   _wireSearch() {
-    document.getElementById('notesSearch').addEventListener('input', e => {
-      AppState.search = e.target.value;
-      NotesView.render(AppState.search);
+    document.getElementById('vaultSearch').addEventListener('input', e => {
+      State.search = e.target.value;
+      VaultView.render(State.search);
     });
   },
 
-  /** Bind Quick Add FAB */
+  /** Quick Add FAB */
   _wireFAB() {
     document.getElementById('fabQuickAdd').addEventListener('click', () =>
-      NoteSheetController.open({ mode:'new', quick:true }));
+      MeetingFormCtrl.open({ mode: 'quick', dateKey: todayKey() }));
   },
 
   /**
-   * Handle iOS virtual keyboard appearance.
-   * When the visual viewport shrinks (keyboard shows), push the active
-   * sheet up so the textarea is never obscured.
+   * Visual Viewport resize — handles iPhone soft keyboard appearance.
+   * When keyboard shows, the viewport shrinks; we adjust the notepad
+   * textarea container height so the active line is never obscured.
    */
-  _wireKeyboard() {
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', () => {
-        const kbH = window.innerHeight - window.visualViewport.height;
-        document.querySelectorAll('.sheet.active').forEach(sheet => {
-          sheet.style.paddingBottom = kbH > 80
-            ? `${kbH}px`
-            : '';
-        });
-      });
-    }
+  _wireViewport() {
+    const handleResize = () => NotepadCtrl.handleViewportResize();
 
-    // Escape key on desktop
-    document.addEventListener('keydown', e => {
-      if (e.key !== 'Escape') return;
-      if (AppState.noteSheet.open) NoteSheetController.close();
-      else if (AppState.agenda.open) AgendaController.close();
-    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleResize);
+      window.visualViewport.addEventListener('scroll', handleResize);
+    }
+    window.addEventListener('resize', handleResize);
   }
 };
 
-/* ====================================================
+/* ═══════════════════════════════════════════════════════════
    BOOT
-==================================================== */
+═══════════════════════════════════════════════════════════ */
 document.addEventListener('DOMContentLoaded', () => App.init());
 </script>
 </body>
